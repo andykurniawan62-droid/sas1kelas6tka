@@ -1,0 +1,1583 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aplikasi Latihan Literasi Membaca SD (Nomor 1–30)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .illus-box svg {
+      width: 100%;
+      height: auto;
+      border-radius: 0.75rem;
+      display: block;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navigation Header -->
+  <header class="bg-teal-800 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-teal-600 flex items-center justify-center font-extrabold text-lg shadow-inner">
+          📚
+        </div>
+        <div>
+          <h1 class="font-bold text-base sm:text-lg leading-tight">Latihan Literasi Membaca SD</h1>
+          <p class="text-xs text-teal-200">30 Soal Lengkap • Pilihan Ganda, MCMA &amp; Kategori • Dilengkapi Ilustrasi &amp; Pembahasan</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 sm:gap-3">
+        <span id="progress-badge" class="bg-teal-900/80 text-teal-100 text-xs font-semibold px-3 py-1.5 rounded-full border border-teal-600">
+          Terjawab: 0 / 30
+        </span>
+        <button onclick="openNavModal()" class="bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-semibold px-3 py-1.5 rounded-lg transition">
+          Daftar Soal
+        </button>
+        <button onclick="finishQuiz()" class="bg-amber-400 hover:bg-amber-300 text-slate-900 text-xs sm:text-sm font-bold px-3.5 py-1.5 rounded-lg shadow transition">
+          Selesai &amp; Nilai
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+    
+    <!-- Left/Main Question Card -->
+    <div class="lg:col-span-8 flex flex-col gap-4">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-7">
+        <!-- Question Header -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-slate-100">
+          <div class="flex items-center gap-2.5">
+            <span id="q-number" class="bg-teal-700 text-white font-bold text-sm px-3 py-1 rounded-lg">Soal 1</span>
+            <span id="q-type" class="bg-slate-100 text-slate-700 font-semibold text-xs px-2.5 py-1 rounded-md border border-slate-200">Pilihan Ganda</span>
+          </div>
+          <button id="btn-check-single" onclick="toggleSingleFeedback()" class="text-xs font-semibold text-teal-700 hover:text-teal-900 bg-teal-50 hover:bg-teal-100 px-3 py-1.5 rounded-lg border border-teal-200 transition">
+            Cek Jawaban Soal Ini
+          </button>
+        </div>
+
+        <!-- Visual Illustration Container -->
+        <div id="q-illustration" class="illus-box mb-5"></div>
+
+        <!-- Reading Passage -->
+        <div id="q-passage" class="bg-slate-50 border-l-4 border-teal-600 rounded-r-xl p-4 sm:p-5 mb-5 text-slate-800 text-sm sm:text-base leading-relaxed space-y-3"></div>
+
+        <!-- Question Prompt -->
+        <div id="q-prompt" class="font-bold text-slate-900 text-base sm:text-lg mb-4 leading-snug"></div>
+
+        <!-- Interactive Options Area -->
+        <div id="q-options" class="space-y-3"></div>
+
+        <!-- Immediate Feedback Box -->
+        <div id="q-feedback" class="hidden mt-6 rounded-xl p-4 border text-sm leading-relaxed"></div>
+      </div>
+
+      <!-- Bottom Navigation Controls -->
+      <div class="flex items-center justify-between bg-white rounded-2xl shadow-sm border border-slate-200 px-5 py-3.5">
+        <button id="btn-prev" onclick="prevQuestion()" class="flex items-center gap-1.5 px-4 py-2 rounded-xl font-semibold text-sm bg-slate-100 hover:bg-slate-200 text-slate-700 disabled:opacity-40 disabled:pointer-events-none transition">
+          ← Sebelumnya
+        </button>
+        <span id="q-step-text" class="text-xs sm:text-sm font-semibold text-slate-500">1 dari 30</span>
+        <button id="btn-next" onclick="nextQuestion()" class="flex items-center gap-1.5 px-4 py-2 rounded-xl font-semibold text-sm bg-teal-700 hover:bg-teal-800 text-white disabled:opacity-40 disabled:pointer-events-none transition">
+          Selanjutnya →
+        </button>
+      </div>
+    </div>
+
+    <!-- Right Sidebar (Desktop Quick Grid & Legend) -->
+    <aside class="hidden lg:block lg:col-span-4 space-y-4">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sticky top-20">
+        <h2 class="font-bold text-slate-800 text-sm mb-3 flex items-center justify-between">
+          <span>Navigasi Nomor Soal</span>
+          <span class="text-xs font-normal text-slate-500">Klik nomor untuk lompat</span>
+        </h2>
+        <div id="desktop-nav-grid" class="grid grid-cols-6 gap-2 mb-4"></div>
+        <div class="border-t border-slate-100 pt-3 flex flex-wrap gap-3 text-xs text-slate-600">
+          <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-teal-700 inline-block"></span> Aktif</div>
+          <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-100 border border-emerald-500 inline-block"></span> Terjawab</div>
+          <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-100 border border-slate-300 inline-block"></span> Belum</div>
+        </div>
+        <div class="mt-4 pt-3 border-t border-slate-100">
+          <button onclick="resetAll()" class="w-full py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 rounded-lg border border-rose-200 transition">
+            Ulangi Semua Jawaban
+          </button>
+        </div>
+      </div>
+    </aside>
+
+  </main>
+
+  <!-- Mobile Navigation Modal -->
+  <div id="nav-modal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl">
+      <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
+        <h3 class="font-bold text-slate-800">Pilih Nomor Soal (1–30)</h3>
+        <button onclick="closeNavModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg px-2">✕</button>
+      </div>
+      <div id="mobile-nav-grid" class="grid grid-cols-6 gap-2 mb-4"></div>
+      <button onclick="closeNavModal()" class="w-full py-2.5 bg-slate-800 text-white rounded-xl font-semibold text-sm">Tutup</button>
+    </div>
+  </div>
+
+  <!-- Final Score & Review Modal -->
+  <div id="result-modal" class="fixed inset-0 bg-slate-900/70 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="bg-teal-800 text-white px-6 py-4 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-lg">Hasil Evaluasi Latihan Literasi</h3>
+          <p class="text-xs text-teal-200">Rekapitulasi Skor &amp; Pembahasan 30 Soal</p>
+        </div>
+        <button onclick="closeResultModal()" class="text-teal-200 hover:text-white font-bold text-xl px-2">✕</button>
+      </div>
+      <div class="p-6 overflow-y-auto custom-scroll space-y-5">
+        <div class="grid grid-cols-3 gap-3 text-center">
+          <div class="bg-teal-50 border border-teal-200 rounded-xl p-3">
+            <div class="text-xs text-teal-700 font-semibold">Nilai Akhir</div>
+            <div id="res-score" class="text-2xl sm:text-3xl font-extrabold text-teal-800 mt-1">0</div>
+          </div>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3">
+            <div class="text-xs text-emerald-700 font-semibold">Jawaban Benar</div>
+            <div id="res-correct" class="text-2xl sm:text-3xl font-extrabold text-emerald-700 mt-1">0/30</div>
+          </div>
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-3">
+            <div class="text-xs text-amber-700 font-semibold">Status</div>
+            <div id="res-status" class="text-sm sm:text-base font-extrabold text-amber-800 mt-2">Latihan</div>
+          </div>
+        </div>
+        <div id="res-review-list" class="space-y-3"></div>
+      </div>
+      <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end gap-3">
+        <button onclick="resetAll(); closeResultModal();" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200">Ulangi Latihan</button>
+        <button onclick="closeResultModal()" class="px-5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-teal-700 hover:bg-teal-800 text-white">Tutup &amp; Tinjau Soal</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+// Ilustrasi SVG yang disesuaikan persis dengan setiap gambar pada lampiran soal
+const ILLUSTRATIONS = {
+  mangrove: `<svg viewBox="0 0 800 320" xmlns="http://www.w3.org/2000/svg">
+    <defs><linearGradient id="sky1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#bae6fd"/><stop offset="100%" stop-color="#e0f2fe"/></linearGradient></defs>
+    <rect width="800" height="200" fill="url(#sky1)"/>
+    <rect y="190" width="800" height="130" fill="#38bdf8" opacity="0.45"/>
+    <rect y="210" width="800" height="110" fill="#0284c7" opacity="0.35"/>
+    <!-- Menara Pandang -->
+    <g stroke="#78350f" stroke-width="5" fill="none">
+      <line x1="660" y1="70" x2="645" y2="210"/><line x1="720" y1="70" x2="735" y2="210"/>
+      <line x1="655" y1="115" x2="725" y2="115"/><line x1="650" y1="160" x2="730" y2="160"/>
+      <line x1="655" y1="115" x2="730" y2="160"/><line x1="725" y1="115" x2="650" y2="160"/>
+    </g>
+    <polygon points="640,70 690,35 740,70" fill="#9a3412"/>
+    <!-- Gazebo -->
+    <g stroke="#92400e" stroke-width="4">
+      <line x1="450" y1="125" x2="450" y2="210"/><line x1="550" y1="125" x2="550" y2="210"/>
+      <rect x="445" y="175" width="110" height="12" fill="#b45309" stroke="none"/>
+    </g>
+    <polygon points="430,125 500,80 570,125" fill="#b45309"/>
+    <!-- Jembatan Kayu -->
+    <polygon points="540,185 585,185 780,295 660,295" fill="#d97706"/>
+    <g stroke="#78350f" stroke-width="2">
+      <line x1="555" y1="200" x2="612" y2="200"/><line x1="575" y1="220" x2="648" y2="220"/>
+      <line x1="600" y1="245" x2="692" y2="245"/><line x1="630" y1="270" x2="736" y2="270"/>
+    </g>
+    <!-- Pohon Mangrove & Akar Tunjang -->
+    <circle cx="120" cy="70" r="85" fill="#15803d"/><circle cx="210" cy="85" r="70" fill="#16a34a"/><circle cx="70" cy="105" r="60" fill="#22c55e"/>
+    <path d="M125,110 L125,185" stroke="#713f12" stroke-width="16" stroke-linecap="round"/>
+    <g stroke="#713f12" stroke-width="6" fill="none" stroke-linecap="round">
+      <path d="M125,175 Q70,210 45,275"/><path d="M125,180 Q95,225 85,285"/>
+      <path d="M125,180 Q135,230 140,290"/><path d="M125,175 Q175,215 215,270"/>
+      <path d="M115,195 Q60,245 30,295"/><path d="M135,195 Q185,240 240,285"/>
+    </g>
+    <!-- Burung Kuntul -->
+    <g fill="#ffffff" stroke="#334155" stroke-width="1.5">
+      <ellipse cx="330" cy="185" rx="22" ry="13"/>
+      <path d="M348,180 Q360,155 352,145" fill="none" stroke="#ffffff" stroke-width="6"/>
+      <circle cx="353" cy="144" r="6"/><polygon points="359,143 375,146 359,148" fill="#f59e0b" stroke="none"/>
+      <line x1="326" y1="198" x2="326" y2="235"/><line x1="334" y1="198" x2="334" y2="235"/>
+    </g>
+    <!-- Kepiting Bakau & Udang -->
+    <ellipse cx="115" cy="255" rx="14" ry="9" fill="#ea580c"/><circle cx="103" cy="248" r="4" fill="#ea580c"/><circle cx="127" cy="248" r="4" fill="#ea580c"/>
+    <ellipse cx="215" cy="272" rx="13" ry="8" fill="#dc2626"/>
+    <path d="M460,285 Q480,278 500,285" stroke="#f97316" stroke-width="4" fill="none"/>
+    <path d="M520,270 Q540,263 560,270" stroke="#f97316" stroke-width="4" fill="none"/>
+    <text x="20" y="305" font-size="13" font-weight="700" fill="#0f172a">Ilustrasi: Kawasan Wisata Hutan Mangrove Pantai Lestari (Desa Suka Bahari)</text>
+  </svg>`,
+
+  tamanKota: `<svg viewBox="0 0 800 280" xmlns="http://www.w3.org/2000/svg">
+    <rect width="800" height="280" fill="#ecfdf5"/>
+    <rect y="200" width="800" height="80" fill="#86efac"/>
+    <path d="M260,280 Q390,220 460,200 L520,200 Q460,235 370,280 Z" fill="#cbd5e1"/>
+    <!-- Pohon Trembesi Rindang -->
+    <rect x="175" y="110" width="26" height="105" fill="#78350f"/>
+    <ellipse cx="188" cy="95" rx="145" ry="60" fill="#15803d"/>
+    <ellipse cx="188" cy="82" rx="115" ry="42" fill="#22c55e"/>
+    <rect x="575" y="115" width="24" height="100" fill="#78350f"/>
+    <ellipse cx="587" cy="100" rx="135" ry="55" fill="#166534"/>
+    <ellipse cx="587" cy="88" rx="105" ry="38" fill="#16a34a"/>
+    <!-- Bangku & Aktivitas Warga -->
+    <rect x="330" y="175" width="90" height="10" rx="3" fill="#b45309"/>
+    <rect x="338" y="185" width="8" height="20" fill="#78350f"/><rect x="404" y="185" width="8" height="20" fill="#78350f"/>
+    <circle cx="375" cy="152" r="11" fill="#fed7aa"/><rect x="364" y="164" width="22" height="24" rx="5" fill="#0284c7"/>
+    <rect x="378" y="167" width="14" height="10" fill="#ffffff" stroke="#334155"/>
+    <!-- Tupai & Kupu-kupu -->
+    <circle cx="155" cy="185" r="7" fill="#b45309"/><circle cx="147" cy="180" r="6" fill="#d97706"/>
+    <text x="24" y="34" font-size="15" font-weight="800" fill="#065f46">Taman Hutan Kota Rindang Asih — "Oase di Tengah Kota"</text>
+    <text x="24" y="54" font-size="12" fill="#047857">Zona: Jalur Lari • Taman Baca • Kebun Anggrek (Luas ± 10 Hektare)</text>
+  </svg>`,
+
+  festivalLayang: `<svg viewBox="0 0 800 280" xmlns="http://www.w3.org/2000/svg">
+    <rect width="800" height="185" fill="#7dd3fc"/>
+    <rect y="175" width="800" height="35" fill="#0284c7"/>
+    <rect y="205" width="800" height="75" fill="#fde68a"/>
+    <!-- Layang-layang Hias -->
+    <polygon points="180,35 225,75 180,125 135,75" fill="#ef4444" stroke="#ffffff" stroke-width="2"/>
+    <path d="M180,125 Q165,150 185,170" stroke="#f59e0b" stroke-width="3" fill="none"/>
+    <polygon points="410,25 465,65 410,115 355,65" fill="#f59e0b" stroke="#ffffff" stroke-width="2"/>
+    <path d="M410,115 Q425,145 405,168" stroke="#10b981" stroke-width="3" fill="none"/>
+    <polygon points="620,45 665,80 620,120 575,80" fill="#8b5cf6" stroke="#ffffff" stroke-width="2"/>
+    <!-- Panggung & Area Pantai -->
+    <rect x="80" y="185" width="130" height="35" fill="#b45309"/>
+    <polygon points="70,185 145,155 220,185" fill="#dc2626"/>
+    <text x="250" y="242" font-size="14" font-weight="800" fill="#78350f">Festival Layang-Layang Pantai Bayu Segara — Kab. Tirta Bayu</text>
+    <text x="250" y="262" font-size="12" fill="#92400e">Lapangan Lomba • Lorong Kuliner • Panggung Seni</text>
+  </svg>`,
+
+  rujak: `<svg viewBox="0 0 800 260" xmlns="http://www.w3.org/2000/svg">
+    <rect width="800" height="260" fill="#fffbeb"/>
+    <!-- Piring Rujak -->
+    <ellipse cx="270" cy="165" rx="145" ry="55" fill="#e2e8f0" stroke="#94a3b8" stroke-width="3"/>
+    <ellipse cx="270" cy="158" rx="120" ry="42" fill="#fef3c7"/>
+    <!-- Potongan Buah -->
+    <polygon points="200,155 235,125 255,155" fill="#facc15"/>
+    <ellipse cx="275" cy="145" rx="26" ry="16" fill="#fb923c"/>
+    <circle cx="315" cy="155" r="18" fill="#4ade80"/>
+    <ellipse cx="245" cy="168" rx="22" ry="12" fill="#f43f5e"/>
+    <!-- Cobek Bumbu Kacang -->
+    <ellipse cx="530" cy="175" rx="85" ry="35" fill="#475569"/>
+    <ellipse cx="530" cy="168" rx="68" ry="24" fill="#92400e"/>
+    <path d="M555,165 L615,130" stroke="#334155" stroke-width="14" stroke-linecap="round"/>
+    <text x="45" y="42" font-size="16" font-weight="800" fill="#9a3412">Keragaman Rujak Nusantara</text>
+    <text x="45" y="64" font-size="12.5" fill="#78350f">Aneka buah segar (mangga muda, nanas, bengkuang, mentimun, jambu) &amp; variasi bumbu daerah</text>
+  </svg>`,
+
+  bakwan: `<svg viewBox="0 0 800 280" xmlns="http://www.w3.org/2000/svg">
+    <rect width="800" height="280" fill="#fef2f2"/>
+    <!-- Nampan Bambu & Daun Pisang -->
+    <ellipse cx="400" cy="185" rx="210" ry="65" fill="#d97706" stroke="#92400e" stroke-width="4"/>
+    <ellipse cx="400" cy="178" rx="185" ry="52" fill="#16a34a"/>
+    <!-- Tumpukan Bakwan Sayur -->
+    <ellipse cx="335" cy="172" rx="65" ry="30" fill="#f59e0b" stroke="#b45309" stroke-width="2"/>
+    <ellipse cx="455" cy="175" rx="68" ry="30" fill="#fbbf24" stroke="#b45309" stroke-width="2"/>
+    <ellipse cx="395" cy="148" rx="70" ry="32" fill="#f59e0b" stroke="#b45309" stroke-width="2"/>
+    <!-- Potongan Wortel, Kol, Daun Bawang -->
+    <g stroke-width="4" stroke-linecap="round">
+      <line x1="365" y1="142" x2="385" y2="152" stroke="#ea580c"/>
+      <line x1="405" y1="140" x2="425" y2="150" stroke="#15803d"/>
+      <line x1="385" y1="158" x2="410" y2="155" stroke="#fef08a"/>
+      <line x1="315" y1="170" x2="340" y2="175" stroke="#ea580c"/>
+      <line x1="440" y1="170" x2="465" y2="178" stroke="#15803d"/>
+    </g>
+    <!-- Cabai Merah -->
+    <path d="M130,225 Q165,215 195,235" stroke="#dc2626" stroke-width="8" fill="none" stroke-linecap="round"/>
+    <path d="M145,245 Q180,235 210,252" stroke="#b91c1c" stroke-width="8" fill="none" stroke-linecap="round"/>
+    <text x="30" y="36" font-size="15" font-weight="800" fill="#7f1d1d">Perkembangan Bakwan: Dahulu Olahan Daging → Kini Aneka Sayuran &amp; Topping</text>
+  </svg>`,
+
+  isiUlangSekolah: `<svg viewBox="0 0 800 280" xmlns="http://www.w3.org/2000/svg">
+    <rect width="800" height="280" fill="#f0f9ff"/>
+    <rect y="220" width="800" height="60" fill="#cbd5e1"/>
+    <!-- Dispenser Isi Ulang -->
+    <rect x="90" y="85" width="75" height="135" rx="6" fill="#64748b"/>
+    <rect x="102" y="100" width="51" height="35" fill="#0284c7"/>
+    <path d="M145,155 L165,155 L165,168" stroke="#e2e8f0" stroke-width="5" fill="none"/>
+    <rect x="157" y="175" width="16" height="32" rx="3" fill="#2563eb"/>
+    <!-- 3 Siswa SD (Raka, Mira, Dito) -->
+    <g>
+      <circle cx="255" cy="115" r="22" fill="#fed7aa"/><rect x="237" y="138" width="36" height="42" rx="5" fill="#ffffff" stroke="#cbd5e1"/><rect x="237" y="180" width="36" height="35" fill="#dc2626"/>
+      <text x="238" y="242" font-size="12" font-weight="700" fill="#1e293b">Raka</text>
+    </g>
+    <g>
+      <circle cx="400" cy="115" r="24" fill="#ffffff" stroke="#cbd5e1"/><circle cx="400" cy="117" r="17" fill="#fed7aa"/>
+      <rect x="382" y="140" width="36" height="40" rx="5" fill="#ffffff" stroke="#cbd5e1"/><polygon points="382,180 418,180 424,218 376,218" fill="#dc2626"/>
+      <rect x="383" y="155" width="34" height="16" rx="3" fill="#16a34a"/>
+      <text x="385" y="242" font-size="12" font-weight="700" fill="#1e293b">Mira</text>
+    </g>
+    <g>
+      <circle cx="545" cy="115" r="22" fill="#fed7aa"/><rect x="527" y="138" width="36" height="42" rx="5" fill="#ffffff" stroke="#cbd5e1"/><rect x="527" y="180" width="36" height="35" fill="#dc2626"/>
+      <text x="532" y="242" font-size="12" font-weight="700" fill="#1e293b">Dito</text>
+    </g>
+    <!-- Tempat Sampah Daur Ulang -->
+    <rect x="645" y="135" width="68" height="85" rx="6" fill="#16a34a"/>
+    <text x="665" y="185" font-size="24" fill="#ffffff">♻</text>
+    <text x="90" y="42" font-size="15" font-weight="800" fill="#0f172a">Aksi Kurangi Sampah Plastik: Botol Isi Ulang, Kotak Makan &amp; Pilah Sampah</text>
+  </svg>`,
+
+  sampahTaman: `<svg viewBox="0 0 800 280" xmlns="http://www.w3.org/2000/svg">
+    <rect width="800" height="280" fill="#f0fdf4"/>
+    <rect y="210" width="800" height="70" fill="#94a3b8"/>
+    <!-- Tempat Sampah Hijau -->
+    <rect x="425" y="125" width="72" height="85" rx="6" fill="#15803d"/>
+    <rect x="420" y="112" width="82" height="18" rx="5" fill="#16a34a"/>
+    <text x="448" y="175" font-size="24" fill="#ffffff">♻</text>
+    <!-- Sampah Berserakan di Dekat Tempat Sampah -->
+    <rect x="355" y="196" width="24" height="14" rx="2" fill="#ef4444" transform="rotate(-12 355 196)"/>
+    <rect x="385" y="200" width="20" height="12" rx="2" fill="#38bdf8" opacity="0.8"/>
+    <rect x="515" y="198" width="26" height="13" rx="2" fill="#facc15" transform="rotate(10 515 198)"/>
+    <!-- Bima & Nisa menunjuk sampah, Reno berjalan pergi -->
+    <circle cx="215" cy="115" r="20" fill="#fed7aa"/><rect x="199" y="136" width="32" height="38" fill="#ffffff"/><rect x="199" y="174" width="32" height="34" fill="#dc2626"/>
+    <circle cx="285" cy="118" r="20" fill="#fed7aa"/><rect x="269" y="139" width="32" height="36" fill="#ffffff"/><polygon points="269,175 301,175 306,208 264,208" fill="#dc2626"/>
+    <circle cx="645" cy="115" r="20" fill="#fed7aa"/><rect x="629" y="136" width="32" height="38" fill="#ffffff"/><rect x="629" y="174" width="32" height="34" fill="#dc2626"/>
+    <text x="35" y="40" font-size="15" font-weight="800" fill="#14532d">Jangan Berpangku Tangan Melihat Sampah Berserakan di Taman!</text>
+  </svg>`,
+
+  pilihBotol: `<svg viewBox="0 0 800 280" xmlns="http://www.w3.org/2000/svg">
+    <rect width="800" height="280" fill="#fefce8"/>
+    <rect y="215" width="800" height="65" fill="#d97706"/>
+    <!-- Empat Botol Minum Pakai Ulang Warna-warni -->
+    <rect x="130" y="135" width="42" height="80" rx="8" fill="#2563eb"/><rect x="138" y="122" width="26" height="13" rx="3" fill="#1e3a8a"/>
+    <rect x="205" y="140" width="42" height="75" rx="8" fill="#16a34a"/><rect x="213" y="127" width="26" height="13" rx="3" fill="#14532d"/>
+    <rect x="280" y="138" width="42" height="77" rx="8" fill="#9333ea"/><rect x="288" y="125" width="26" height="13" rx="3" fill="#581c87"/>
+    <rect x="355" y="120" width="42" height="82" rx="8" fill="#ec4899" transform="rotate(-15 355 120)"/>
+    <!-- Dispenser Sekolah -->
+    <rect x="630" y="110" width="75" height="105" rx="6" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>
+    <rect x="642" y="65" width="50" height="45" rx="6" fill="#38bdf8" opacity="0.7"/>
+    <text x="40" y="42" font-size="15" font-weight="800" fill="#854d0e">Memilih Botol Pakai Ulang &amp; Mengisi Air di Dispenser Sekolah</text>
+  </svg>`,
+
+  kupuKupu: `<svg viewBox="0 0 800 280" xmlns="http://www.w3.org/2000/svg">
+    <rect width="800" height="280" fill="#e0f2fe"/>
+    <circle cx="710" cy="55" r="32" fill="#facc15"/>
+    <rect y="205" width="800" height="75" fill="#4ade80"/>
+    <!-- Bunga Warna-warni -->
+    <g>
+      <line x1="480" y1="210" x2="480" y2="145" stroke="#15803d" stroke-width="5"/>
+      <circle cx="480" cy="140" r="24" fill="#f472b6"/><circle cx="480" cy="140" r="10" fill="#facc15"/>
+      <line x1="610" y1="210" x2="610" y2="155" stroke="#15803d" stroke-width="5"/>
+      <circle cx="610" cy="150" r="22" fill="#fb923c"/><circle cx="610" cy="150" r="9" fill="#78350f"/>
+    </g>
+    <!-- Kupu-kupu Kuning, Jingga, Biru -->
+    <g transform="translate(520,75)">
+      <ellipse cx="-14" cy="-8" rx="16" ry="11" fill="#facc15"/><ellipse cx="14" cy="-8" rx="16" ry="11" fill="#facc15"/>
+      <ellipse cx="-12" cy="8" rx="12" ry="9" fill="#fde047"/><ellipse cx="12" cy="8" rx="12" ry="9" fill="#fde047"/>
+      <rect x="-2" y="-14" width="4" height="28" rx="2" fill="#1e293b"/>
+    </g>
+    <g transform="translate(475,112)">
+      <ellipse cx="-15" cy="-8" rx="17" ry="11" fill="#f97316"/><ellipse cx="15" cy="-8" rx="17" ry="11" fill="#f97316"/>
+      <rect x="-2" y="-13" width="4" height="26" rx="2" fill="#1e293b"/>
+    </g>
+    <g transform="translate(645,118)">
+      <ellipse cx="-14" cy="-8" rx="16" ry="10" fill="#2563eb"/><ellipse cx="14" cy="-8" rx="16" ry="10" fill="#2563eb"/>
+      <rect x="-2" y="-12" width="4" height="24" rx="2" fill="#1e293b"/>
+    </g>
+    <!-- Ayah dan Anak Mengamati -->
+    <circle cx="290" cy="105" r="24" fill="#fed7aa"/><rect x="266" y="130" width="48" height="55" rx="8" fill="#60a5fa"/>
+    <circle cx="205" cy="130" r="20" fill="#fed7aa"/><rect x="187" y="151" width="36" height="40" rx="6" fill="#ffffff"/>
+    <text x="35" y="42" font-size="15" font-weight="800" fill="#0369a1">Mengamati Kupu-Kupu Mengisap Nektar Bunga Bersama Ayah</text>
+  </svg>`,
+
+  berkebunNenek: `<svg viewBox="0 0 800 280" xmlns="http://www.w3.org/2000/svg">
+    <rect width="800" height="280" fill="#f0fdf4"/>
+    <rect y="205" width="800" height="75" fill="#86efac"/>
+    <!-- Pot-pot Bunga -->
+    <polygon points="270,185 320,185 312,230 278,230" fill="#c2410c"/>
+    <polygon points="410,185 460,185 452,230 418,230" fill="#c2410c"/>
+    <polygon points="540,185 590,185 582,230 548,230" fill="#c2410c"/>
+    <circle cx="435" cy="165" r="18" fill="#f472b6"/><circle cx="565" cy="165" r="18" fill="#facc15"/>
+    <!-- Cucu Menanam & Nenek Menyiram -->
+    <circle cx="235" cy="125" r="21" fill="#fed7aa"/><rect x="217" y="147" width="36" height="40" rx="6" fill="#ffffff"/>
+    <circle cx="385" cy="105" r="24" fill="#fed7aa"/><circle cx="385" cy="83" r="14" fill="#94a3b8"/>
+    <rect x="362" y="130" width="46" height="55" rx="8" fill="#a855f7"/>
+    <rect x="425" y="132" width="28" height="20" rx="4" fill="#0284c7"/>
+    <text x="35" y="42" font-size="15" font-weight="800" fill="#166534">Berkebun &amp; Merawat Bibit Bunga Bersama Nenek di Halaman Rumah</text>
+  </svg>`,
+
+  resepPancake: `<svg viewBox="0 0 800 310" xmlns="http://www.w3.org/2000/svg">
+    <rect width="800" height="310" fill="#ffffff" stroke="#cbd5e1"/>
+    <rect x="15" y="12" width="770" height="95" rx="10" fill="#fef9c3" stroke="#fde047" stroke-width="2"/>
+    <text x="30" y="34" font-size="13" font-weight="800" fill="#854d0e">Bahan-bahan (1 resep = 8 pancake):</text>
+    <!-- 5 Item Bahan -->
+    <g font-size="11.5" font-weight="700" fill="#1e293b" text-anchor="middle">
+      <path d="M75,55 Q95,82 115,55 Z" fill="#94a3b8"/><text x="95" y="96">2 gelas tepung terigu</text>
+      <rect x="232" y="48" width="24" height="32" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/><text x="244" y="96">1 gelas susu</text>
+      <ellipse cx="382" cy="64" rx="11" ry="15" fill="#fdba74"/><ellipse cx="404" cy="64" rx="11" ry="15" fill="#fdba74"/><text x="393" y="96">2 butir telur</text>
+      <circle cx="535" cy="56" r="9" fill="#e2e8f0" stroke="#64748b"/><circle cx="535" cy="72" r="9" fill="#e2e8f0" stroke="#64748b"/><text x="545" y="96">2 sdm gula</text>
+      <rect x="682" y="48" width="26" height="32" rx="3" fill="#ef4444"/><rect x="682" y="58" width="26" height="10" fill="#ffffff"/><text x="695" y="96">1 sdt baking powder</text>
+    </g>
+    <!-- Kotak Keterangan Konversi -->
+    <rect x="15" y="116" width="770" height="54" rx="10" fill="#e0f2fe" stroke="#7dd3fc" stroke-width="2"/>
+    <text x="30" y="139" font-size="12" font-weight="800" fill="#0369a1">Keterangan Konversi:</text>
+    <text x="195" y="139" font-size="12" font-weight="600" fill="#0f172a">1 gelas tepung = 100 gr</text>
+    <text x="450" y="139" font-size="12" font-weight="600" fill="#0f172a">1 gelas susu = 200 ml</text>
+    <text x="195" y="159" font-size="12" font-weight="600" fill="#0f172a">1 sendok makan = 15 gr</text>
+    <text x="450" y="159" font-size="12" font-weight="600" fill="#0f172a">1 sendok teh = 5 gr</text>
+    <!-- 4 Langkah Pembuatan -->
+    <text x="18" y="190" font-size="12.5" font-weight="800" fill="#166534">Langkah pembuatan (1 resep = 8 pancake):</text>
+    <g font-size="11" fill="#1e293b">
+      <rect x="15" y="198" width="182" height="98" rx="8" fill="#dcfce7" stroke="#86efac"/>
+      <text x="25" y="218" font-weight="800">1. Campur bahan kering</text>
+      <text x="25" y="236">Tepung, gula, dan baking</text><text x="25" y="252">powder dalam mangkuk.</text>
+
+      <rect x="210" y="198" width="182" height="98" rx="8" fill="#dcfce7" stroke="#86efac"/>
+      <text x="220" y="218" font-weight="800">2. Masukkan bahan cair</text>
+      <text x="220" y="236">Tambahkan susu dan telur,</text><text x="220" y="252">aduk hingga licin.</text>
+
+      <rect x="405" y="198" width="182" height="98" rx="8" fill="#dcfce7" stroke="#86efac"/>
+      <text x="415" y="218" font-weight="800">3. Tuang ke wajan</text>
+      <text x="415" y="236">Tuang 1 sendok sayur</text><text x="415" y="252">adonan, tunggu 2 menit.</text>
+
+      <rect x="600" y="198" width="185" height="98" rx="8" fill="#dcfce7" stroke="#86efac"/>
+      <text x="610" y="218" font-weight="800">4. Balik &amp; sajikan</text>
+      <text x="610" y="236">Masak 1 menit lagi, lalu</text><text x="610" y="252">angkat dan sajikan.</text>
+    </g>
+  </svg>`,
+
+  barapanKebo: `<svg viewBox="0 0 800 280" xmlns="http://www.w3.org/2000/svg">
+    <rect width="800" height="175" fill="#bae6fd"/>
+    <rect y="165" width="800" height="115" fill="#a16207"/>
+    <rect y="195" width="800" height="85" fill="#854d0e"/>
+    <!-- Sepasang Kerbau & Joki Barapan Kebo -->
+    <ellipse cx="290" cy="185" rx="46" ry="32" fill="#57534e"/>
+    <circle cx="265" cy="168" r="20" fill="#44403c"/>
+    <path d="M248,155 Q235,140 252,135" stroke="#1c1917" stroke-width="5" fill="none"/>
+    <path d="M282,155 Q295,140 278,135" stroke="#1c1917" stroke-width="5" fill="none"/>
+
+    <ellipse cx="490" cy="185" rx="46" ry="32" fill="#57534e"/>
+    <circle cx="515" cy="168" r="20" fill="#44403c"/>
+    <path d="M498,155 Q485,140 502,135" stroke="#1c1917" stroke-width="5" fill="none"/>
+    <path d="M532,155 Q545,140 528,135" stroke="#1c1917" stroke-width="5" fill="none"/>
+    <!-- Joki & Papan Kayu -->
+    <line x1="290" y1="155" x2="490" y2="155" stroke="#d97706" stroke-width="8"/>
+    <circle cx="390" cy="128" r="16" fill="#fed7aa"/><rect x="374" y="145" width="32" height="35" fill="#dc2626"/>
+    <!-- Cipratan Lumpur -->
+    <path d="M235,220 Q260,195 295,225 Q335,195 360,225" fill="#ca8a04"/>
+    <path d="M435,220 Q465,195 495,225 Q530,195 560,225" fill="#ca8a04"/>
+    <text x="30" y="38" font-size="15" font-weight="800" fill="#0f172a">Tradisi Barapan Kebo — Kabupaten Sumbawa (Menjelang Musim Tanam Padi)</text>
+  </svg>`,
+
+  diagramMembaca: `<svg viewBox="0 0 800 280" xmlns="http://www.w3.org/2000/svg">
+    <rect width="800" height="280" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="400" y="34" text-anchor="middle" font-size="16" font-weight="800" fill="#0f172a">Rata-rata Buku Dibaca Tiap Siswa per Minggu</text>
+    <text x="115" y="55" font-size="12" font-weight="700" fill="#475569">Jumlah buku</text>
+    <!-- Grid & Axis -->
+    <g stroke="#e2e8f0" stroke-width="1.5">
+      <line x1="160" y1="70" x2="680" y2="70"/><line x1="160" y1="92" x2="680" y2="92"/>
+      <line x1="160" y1="114" x2="680" y2="114"/><line x1="160" y1="136" x2="680" y2="136"/>
+      <line x1="160" y1="158" x2="680" y2="158"/><line x1="160" y1="180" x2="680" y2="180"/>
+      <line x1="160" y1="202" x2="680" y2="202"/><line x1="160" y1="224" x2="680" y2="224"/>
+    </g>
+    <line x1="160" y1="65" x2="160" y2="246" stroke="#334155" stroke-width="2"/>
+    <line x1="160" y1="246" x2="680" y2="246" stroke="#334155" stroke-width="2"/>
+    <!-- Y Labels -->
+    <g font-size="11.5" font-weight="700" fill="#334155" text-anchor="end">
+      <text x="148" y="74">8</text><text x="148" y="96">7</text><text x="148" y="118">6</text>
+      <text x="148" y="140">5</text><text x="148" y="162">4</text><text x="148" y="184">3</text>
+      <text x="148" y="206">2</text><text x="148" y="228">1</text><text x="148" y="250">0</text>
+    </g>
+    <!-- Bars: Minggu 1 = 2, Minggu 4 = 4, Minggu 8 = 7 -->
+    <rect x="220" y="202" width="75" height="44" fill="#2563eb" rx="4"/>
+    <text x="257" y="195" text-anchor="middle" font-size="13" font-weight="800" fill="#1e3a8a">2</text>
+    <text x="257" y="266" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">Minggu 1</text>
+
+    <rect x="382" y="158" width="75" height="88" fill="#2563eb" rx="4"/>
+    <text x="419" y="151" text-anchor="middle" font-size="13" font-weight="800" fill="#1e3a8a">4</text>
+    <text x="419" y="266" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">Minggu 4</text>
+
+    <rect x="545" y="92" width="75" height="154" fill="#2563eb" rx="4"/>
+    <text x="582" y="85" text-anchor="middle" font-size="13" font-weight="800" fill="#1e3a8a">7</text>
+    <text x="582" y="266" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">Minggu 8</text>
+  </svg>`,
+
+  sabtuBersih: `<svg viewBox="0 0 800 280" xmlns="http://www.w3.org/2000/svg">
+    <rect width="800" height="185" fill="#e0f2fe"/>
+    <rect y="175" width="800" height="105" fill="#fde68a"/>
+    <!-- Gedung Sekolah & Bendera Merah Putih -->
+    <rect x="490" y="95" width="250" height="85" fill="#fef08a" stroke="#ca8a04" stroke-width="2"/>
+    <polygon points="480,95 615,50 750,95" fill="#ea580c"/>
+    <line x1="330" y1="45" x2="330" y2="175" stroke="#475569" stroke-width="4"/>
+    <rect x="332" y="48" width="42" height="14" fill="#dc2626"/><rect x="332" y="62" width="42" height="14" fill="#ffffff"/>
+    <!-- Rina menyapu, Beni menampung daun, Siti menyiram pot -->
+    <circle cx="170" cy="145" r="19" fill="#fed7aa"/><rect x="155" y="165" width="30" height="35" fill="#ffffff"/><polygon points="155,200 185,200 190,235 150,235" fill="#dc2626"/>
+    <line x1="182" y1="175" x2="215" y2="245" stroke="#92400e" stroke-width="5"/>
+    <circle cx="285" cy="145" r="19" fill="#fed7aa"/><rect x="270" y="165" width="30" height="35" fill="#ffffff"/><rect x="270" y="200" width="30" height="35" fill="#dc2626"/>
+    <rect x="240" y="205" width="32" height="36" rx="4" fill="#334155"/>
+    <circle cx="620" cy="155" r="18" fill="#fed7aa"/><rect x="606" y="174" width="28" height="32" fill="#ffffff"/><polygon points="606,206 634,206 638,238 602,238" fill="#dc2626"/>
+    <polygon points="650,215 685,215 680,245 655,245" fill="#c2410c"/>
+    <text x="30" y="38" font-size="15" font-weight="800" fill="#0f172a">Sabtu Bersih di SD Sumbawa Hijau — Gotong Royong Membersihkan Halaman</text>
+  </svg>`,
+
+  perpustakaanSudut: `<svg viewBox="0 0 800 280" xmlns="http://www.w3.org/2000/svg">
+    <rect width="800" height="280" fill="#fef3c7"/>
+    <!-- Rak Buku & Jam Dinding -->
+    <rect x="520" y="45" width="220" height="195" fill="#92400e"/>
+    <rect x="535" y="65" width="190" height="45" fill="#78350f"/>
+    <rect x="535" y="125" width="190" height="45" fill="#78350f"/>
+    <circle cx="430" cy="65" r="24" fill="#ffffff" stroke="#334155" stroke-width="3"/>
+    <line x1="430" y1="65" x2="430" y2="50" stroke="#0f172a" stroke-width="2.5"/><line x1="430" y1="65" x2="442" y2="65" stroke="#dc2626" stroke-width="2"/>
+    <!-- Meja Kayu, Rani & Dimas Membaca Buku Biru, Tumpukan 5 Buku & Pot Kecil -->
+    <rect x="90" y="185" width="360" height="22" rx="4" fill="#b45309"/>
+    <circle cx="215" cy="115" r="21" fill="#fed7aa"/><rect x="197" y="137" width="36" height="48" fill="#ffffff"/>
+    <circle cx="305" cy="115" r="21" fill="#fed7aa"/><rect x="287" y="137" width="36" height="48" fill="#ffffff"/>
+    <rect x="235" y="160" width="52" height="25" rx="3" fill="#2563eb"/>
+    <!-- Tumpukan 5 buku & pot hijau di sudut meja -->
+    <rect x="112" y="155" width="44" height="30" fill="#0284c7" stroke="#ffffff"/>
+    <polygon points="395,165 422,165 418,185 399,185" fill="#ea580c"/><circle cx="408" cy="155" r="12" fill="#16a34a"/>
+    <text x="30" y="38" font-size="15" font-weight="800" fill="#78350f">Sahabat di Sudut Perpustakaan — Rani &amp; Dimas Membaca Bersama</text>
+  </svg>`,
+
+  sahabatPustaka: `<svg viewBox="0 0 800 280" xmlns="http://www.w3.org/2000/svg">
+    <rect width="800" height="280" fill="#f8fafc"/>
+    <!-- Poster Literasi -->
+    <rect x="260" y="25" width="75" height="90" rx="6" fill="#fef08a" stroke="#eab308" stroke-width="2"/>
+    <text x="297" y="48" text-anchor="middle" font-size="11" font-weight="800" fill="#854d0e">LITERASI</text>
+    <!-- Rak Buku Kode Warna -->
+    <rect x="460" y="25" width="290" height="230" fill="#92400e"/>
+    <g>
+      <rect x="480" y="45" width="22" height="65" fill="#ef4444"/><rect x="505" y="45" width="22" height="65" fill="#f59e0b"/>
+      <rect x="530" y="45" width="22" height="65" fill="#22c55e"/><rect x="555" y="45" width="22" height="65" fill="#3b82f6"/>
+      <rect x="580" y="45" width="22" height="65" fill="#a855f7"/><rect x="605" y="45" width="22" height="65" fill="#ec4899"/>
+    </g>
+    <!-- Meja Petugas & Siswa Mengisi Buku Tamu / Jurnal -->
+    <rect x="55" y="185" width="240" height="70" fill="#b45309"/>
+    <circle cx="175" cy="115" r="22" fill="#fed7aa"/><rect x="157" y="138" width="36" height="47" fill="#ffffff"/>
+    <rect x="145" y="172" width="58" height="14" fill="#ffffff" stroke="#334155"/>
+    <text x="35" y="38" font-size="14" font-weight="800" fill="#0f766e">Program "Sahabat Pustaka" SD Sumbawa Unggul</text>
+  </svg>`,
+
+  menolongUKS: `<svg viewBox="0 0 800 280" xmlns="http://www.w3.org/2000/svg">
+    <rect width="800" height="280" fill="#eff6ff"/>
+    <rect y="210" width="800" height="70" fill="#cbd5e1"/>
+    <!-- Gedung UKS -->
+    <rect x="515" y="75" width="220" height="135" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
+    <rect x="605" y="95" width="40" height="40" rx="6" fill="#dc2626"/>
+    <rect x="621" y="102" width="8" height="26" fill="#ffffff"/><rect x="612" y="111" width="26" height="8" fill="#ffffff"/>
+    <text x="625" y="155" text-anchor="middle" font-size="13" font-weight="800" fill="#dc2626">RUANG UKS</text>
+    <!-- Bima Merangkul Dodi & Merapikan Buku -->
+    <circle cx="245" cy="115" r="22" fill="#fed7aa"/><rect x="227" y="138" width="36" height="42" fill="#ffffff"/><rect x="227" y="180" width="36" height="32" fill="#dc2626"/>
+    <circle cx="315" cy="135" r="19" fill="#fed7aa"/><rect x="299" y="155" width="32" height="34" fill="#ffffff"/><rect x="299" y="189" width="32" height="23" fill="#dc2626"/>
+    <rect x="165" y="198" width="28" height="12" fill="#2563eb"/><rect x="180" y="192" width="28" height="12" fill="#f59e0b"/>
+    <text x="35" y="42" font-size="15" font-weight="800" fill="#1e3a8a">Empati Bima Menolong Dodi yang Terjatuh Menuju Ruang UKS</text>
+  </svg>`,
+
+  sedekahLaut: `<svg viewBox="0 0 800 280" xmlns="http://www.w3.org/2000/svg">
+    <rect width="800" height="145" fill="#bae6fd"/>
+    <rect y="140" width="800" height="65" fill="#0284c7"/>
+    <rect y="200" width="800" height="80" fill="#fde68a"/>
+    <!-- Perahu Hias Sedekah Laut -->
+    <polygon points="440,145 690,145 655,188 475,188" fill="#dc2626" stroke="#facc15" stroke-width="3"/>
+    <line x1="565" y1="65" x2="565" y2="145" stroke="#78350f" stroke-width="6"/>
+    <polygon points="565,65 605,78 565,90" fill="#ef4444"/>
+    <line x1="565" y1="75" x2="465" y2="145" stroke="#ffffff" stroke-width="2"/>
+    <line x1="565" y1="75" x2="665" y2="145" stroke="#ffffff" stroke-width="2"/>
+    <!-- Keluarga Bima (Ibu, Bima, Ayah) di Tepi Pantai -->
+    <circle cx="155" cy="145" r="20" fill="#fed7aa"/><rect x="135" y="166" width="40" height="72" rx="6" fill="#7e22ce"/>
+    <circle cx="220" cy="168" r="16" fill="#fed7aa"/><rect x="206" y="185" width="28" height="32" fill="#6366f1"/><rect x="206" y="217" width="28" height="22" fill="#1d4ed8"/>
+    <circle cx="285" cy="138" r="21" fill="#fed7aa"/><rect x="268" y="110" width="34" height="14" fill="#0f172a"/><rect x="264" y="160" width="42" height="46" fill="#334155"/><rect x="268" y="206" width="34" height="34" fill="#78350f"/>
+    <text x="35" y="38" font-size="15" font-weight="800" fill="#0f172a">Tradisi Sedekah Laut &amp; Perahu Hias di Tepi Pantai</text>
+  </svg>`,
+
+  celenganTono: `<svg viewBox="0 0 800 260" xmlns="http://www.w3.org/2000/svg">
+    <rect width="800" height="260" fill="#fef3c7"/>
+    <!-- Celengan Tanah Liat -->
+    <ellipse cx="280" cy="155" rx="65" ry="58" fill="#b45309"/>
+    <rect x="242" y="92" width="76" height="22" rx="8" fill="#92400e"/>
+    <ellipse cx="280" cy="95" rx="22" ry="5" fill="#451a03"/>
+    <circle cx="280" cy="155" r="42" fill="none" stroke="#fde68a" stroke-width="3" stroke-dasharray="6,6"/>
+    <!-- Uang Kertas & Koin -->
+    <rect x="385" y="110" width="110" height="46" rx="4" fill="#86efac" stroke="#15803d" stroke-width="2"/>
+    <text x="440" y="139" text-anchor="middle" font-size="16" font-weight="800" fill="#14532d">Rp 2.000</text>
+    <rect x="385" y="166" width="110" height="46" rx="4" fill="#93c5fd" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="440" y="195" text-anchor="middle" font-size="16" font-weight="800" fill="#1e3a8a">Rp 5.000</text>
+    <circle cx="345" cy="212" r="16" fill="#facc15" stroke="#ca8a04" stroke-width="2"/><text x="345" y="216" text-anchor="middle" font-size="10" font-weight="800">500</text>
+    <text x="45" y="42" font-size="15" font-weight="800" fill="#78350f">"Sedikit Demi Sedikit, Lama-Lama Menjadi Bukit"</text>
+  </svg>`,
+
+  bungaLayu: `<svg viewBox="0 0 800 260" xmlns="http://www.w3.org/2000/svg">
+    <rect width="800" height="260" fill="#fef9c3"/>
+    <circle cx="115" cy="65" r="34" fill="#facc15"/>
+    <!-- Pot Bunga Layu & Gembor -->
+    <polygon points="275,175 375,175 362,235 288,235" fill="#b45309"/>
+    <path d="M325,175 Q325,95 368,125" stroke="#15803d" stroke-width="7" fill="none"/>
+    <circle cx="372" cy="132" r="18" fill="#eab308"/><circle cx="372" cy="132" r="9" fill="#78350f"/>
+    <ellipse cx="305" cy="145" rx="18" ry="8" fill="#65a30d" transform="rotate(20 305 145)"/>
+    <!-- Gembor Biru -->
+    <rect x="425" y="195" width="52" height="38" rx="5" fill="#3b82f6"/>
+    <line x1="425" y1="215" x2="395" y2="195" stroke="#3b82f6" stroke-width="7"/>
+    <text x="185" y="55" font-size="15" font-weight="800" fill="#854d0e">Tanggung Jawab Menyiram Bunga di Depan Kelas</text>
+  </svg>`,
+
+  papanLomba: `<svg viewBox="0 0 800 270" xmlns="http://www.w3.org/2000/svg">
+    <rect width="800" height="270" fill="#fef3c7"/>
+    <!-- Papan Pengumuman Hasil Lomba Menyanyi -->
+    <rect x="235" y="20" width="330" height="230" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="3"/>
+    <circle cx="400" cy="34" r="7" fill="#dc2626"/>
+    <text x="400" y="64" text-anchor="middle" font-size="16" font-weight="800" fill="#0f172a">HASIL LOMBA MENYANYI</text>
+    <g font-size="13.5" font-weight="700" fill="#334155">
+      <text x="275" y="96">1.  Santi</text><text x="515" y="96" text-anchor="end">90</text>
+      <line x1="265" y1="106" x2="535" y2="106" stroke="#e2e8f0"/>
+      <text x="275" y="130">2.  Rudi</text><text x="515" y="130" text-anchor="end">85</text>
+      <line x1="265" y1="140" x2="535" y2="140" stroke="#e2e8f0"/>
+      <text x="275" y="164">3.  Maya</text><text x="515" y="164" text-anchor="end">80</text>
+      <rect x="262" y="180" width="276" height="34" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+      <text x="275" y="202" fill="#b91c1c">4.  Gita</text><text x="515" y="202" text-anchor="end" fill="#b91c1c">55</text>
+    </g>
+    <text x="155" y="75" font-size="28" fill="#78350f">♪</text>
+    <text x="625" y="120" font-size="28" fill="#78350f">♫</text>
+  </svg>`,
+
+  sawahPakHarjo: `<svg viewBox="0 0 800 260" xmlns="http://www.w3.org/2000/svg">
+    <rect width="800" height="135" fill="#fdba74"/>
+    <circle cx="115" cy="65" r="36" fill="#fef08a"/>
+    <rect y="125" width="800" height="135" fill="#4ade80"/>
+    <path d="M0,165 Q200,150 400,165 T800,165" stroke="#bbf7d0" stroke-width="4" fill="none"/>
+    <path d="M0,205 Q200,190 400,205 T800,205" stroke="#bbf7d0" stroke-width="4" fill="none"/>
+    <!-- Petani Bertopi Caping Mencangkul & Menanam Padi -->
+    <polygon points="215,112 245,88 275,112" fill="#fde047"/>
+    <rect x="232" y="112" width="26" height="42" fill="#15803d"/>
+    <line x1="258" y1="125" x2="290" y2="95" stroke="#78350f" stroke-width="4"/>
+    <polygon points="485,132 515,108 545,132" fill="#fde047"/>
+    <rect x="502" y="132" width="26" height="38" fill="#166534"/>
+    <text x="210" y="45" font-size="15" font-weight="800" fill="#7c2d12">Pak Harjo Rajin Mencangkul Sawah &amp; Menanam Padi</text>
+  </svg>`,
+
+  kiosBuahSalim: `<svg viewBox="0 0 800 260" xmlns="http://www.w3.org/2000/svg">
+    <rect width="800" height="260" fill="#fff7ed"/>
+    <!-- Lapak Buah Segar Pak Salim -->
+    <rect x="170" y="45" width="460" height="45" rx="8" fill="#ea580c"/>
+    <text x="400" y="75" text-anchor="middle" font-size="20" font-weight="800" fill="#ffffff">BUAH SEGAR PAK SALIM</text>
+    <rect x="195" y="145" width="410" height="80" rx="6" fill="#b45309"/>
+    <!-- Keranjang Jeruk & Apel -->
+    <g>
+      <circle cx="255" cy="135" r="14" fill="#f97316"/><circle cx="280" cy="135" r="14" fill="#fb923c"/><circle cx="268" cy="120" r="14" fill="#f97316"/>
+      <circle cx="375" cy="135" r="14" fill="#dc2626"/><circle cx="400" cy="135" r="14" fill="#ef4444"/><circle cx="388" cy="120" r="14" fill="#dc2626"/>
+      <circle cx="505" cy="135" r="14" fill="#facc15"/><circle cx="530" cy="135" r="14" fill="#fde047"/><circle cx="518" cy="120" r="14" fill="#facc15"/>
+    </g>
+    <text x="400" y="248" text-anchor="middle" font-size="13" font-weight="700" fill="#7c2d12">Kejujuran &amp; Ketekunan Berjualan di Pasar</text>
+  </svg>`,
+
+  pantaiGitaAldi: `<svg viewBox="0 0 800 260" xmlns="http://www.w3.org/2000/svg">
+    <rect width="800" height="125" fill="#bae6fd"/>
+    <rect y="120" width="800" height="55" fill="#0284c7"/>
+    <rect y="170" width="800" height="90" fill="#fde68a"/>
+    <!-- Perahu Layar -->
+    <polygon points="180,122 250,122 238,138 192,138" fill="#dc2626"/>
+    <polygon points="215,65 215,120 248,120" fill="#ffffff"/>
+    <!-- Gita Membawa Karung Sampah & Tong Sampah -->
+    <rect x="95" y="185" width="38" height="45" rx="4" fill="#16a34a"/>
+    <circle cx="365" cy="158" r="16" fill="#fed7aa"/><rect x="351" y="175" width="28" height="36" fill="#f43f5e"/>
+    <polygon points="382,195 408,195 412,226 378,226" fill="#a16207"/>
+    <circle cx="535" cy="158" r="16" fill="#fed7aa"/><rect x="521" y="175" width="28" height="36" fill="#facc15"/>
+    <!-- Sampah di Pasir -->
+    <rect x="290" y="232" width="16" height="8" fill="#ef4444"/><rect x="465" y="235" width="16" height="8" fill="#0284c7"/>
+    <text x="35" y="38" font-size="15" font-weight="800" fill="#0369a1">Gita &amp; Aldi Membersihkan Sampah Plastik di Pantai</text>
+  </svg>`,
+
+  bakatTari: `<svg viewBox="0 0 800 260" xmlns="http://www.w3.org/2000/svg">
+    <rect width="800" height="260" fill="#fdf4ff"/>
+    <!-- 4 Bakat Berbeda: Catur, Voli, Piano, Menulis Cerita -->
+    <g text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e293b">
+      <rect x="55" y="70" width="155" height="145" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+      <text x="132" y="135" font-size="38">♟️</text>
+      <text x="132" y="175">Rafi: Catur</text>
+
+      <rect x="235" y="70" width="155" height="145" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+      <text x="312" y="135" font-size="38">🏐</text>
+      <text x="312" y="175">Dinda: Voli</text>
+
+      <rect x="415" y="70" width="155" height="145" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+      <text x="492" y="135" font-size="38">🎹</text>
+      <text x="492" y="175">Putri: Piano</text>
+
+      <rect x="595" y="70" width="155" height="145" rx="12" fill="#fae8ff" stroke="#c026d3" stroke-width="2.5"/>
+      <text x="672" y="135" font-size="38">✍️</text>
+      <text x="672" y="175" fill="#86198f">Tari: Menulis Cerita</text>
+    </g>
+    <text x="400" y="42" text-anchor="middle" font-size="15" font-weight="800" fill="#701a75">Setiap Anak Memiliki Kelebihan dan Bakat Masing-Masing</text>
+  </svg>`,
+
+  menolongNenek: `<svg viewBox="0 0 800 260" xmlns="http://www.w3.org/2000/svg">
+    <rect width="800" height="185" fill="#e2e8f0"/>
+    <rect y="175" width="800" height="85" fill="#94a3b8"/>
+    <!-- Genangan Air Hujan -->
+    <ellipse cx="260" cy="225" rx="55" ry="12" fill="#38bdf8" opacity="0.6"/>
+    <ellipse cx="540" cy="232" rx="65" ry="14" fill="#38bdf8" opacity="0.6"/>
+    <!-- Rani Membawakan Belanjaan Nenek Surti -->
+    <circle cx="355" cy="115" r="20" fill="#fed7aa"/><rect x="339" y="136" width="32" height="36" fill="#ffffff"/><polygon points="339,172 371,172 375,205 335,205" fill="#dc2626"/>
+    <rect x="315" y="175" width="22" height="26" rx="3" fill="#f59e0b"/>
+    <circle cx="435" cy="112" r="21" fill="#fed7aa"/><circle cx="435" cy="92" r="12" fill="#cbd5e1"/>
+    <rect x="416" y="134" width="38" height="68" rx="6" fill="#7c3aed"/>
+    <line x1="462" y1="155" x2="462" y2="212" stroke="#78350f" stroke-width="5"/>
+    <text x="35" y="40" font-size="15" font-weight="800" fill="#1e293b">Kepedulian Rani Menolong Nenek Surti di Jalan Pasar yang Licin</text>
+  </svg>`,
+
+  panggungDrama: `<svg viewBox="0 0 800 260" xmlns="http://www.w3.org/2000/svg">
+    <rect width="800" height="260" fill="#fef3c7"/>
+    <!-- Tirai Panggung & Lukisan Istana Pasir -->
+    <rect x="135" y="22" width="530" height="175" fill="#881337"/>
+    <rect x="315" y="85" width="170" height="95" fill="#f1f5f9"/>
+    <polygon points="315,85 342,52 370,85" fill="#ea580c"/>
+    <polygon points="430,85 457,52 485,85" fill="#ea580c"/>
+    <rect x="385" y="132" width="30" height="48" fill="#78350f"/>
+    <!-- Salsa sebagai Penata Panggung -->
+    <circle cx="400" cy="162" r="18" fill="#fed7aa"/><rect x="382" y="181" width="36" height="45" rx="6" fill="#9333ea"/>
+    <rect x="388" y="192" width="24" height="20" fill="#ffffff" stroke="#334155"/>
+    <text x="400" y="248" text-anchor="middle" font-size="13.5" font-weight="800" fill="#881337">Drama Kelas "Putri dan Istana Pasir" — Peran Penata Panggung</text>
+  </svg>`
+};
+
+// Database Lengkap 30 Soal dari Lampiran
+const QUESTIONS = [
+  {
+    id: 1,
+    type: "single",
+    typeLabel: "Pilihan Ganda",
+    illus: "mangrove",
+    passage: `<p class="font-bold text-teal-900">Pesona Hutan Mangrove Pantai Lestari</p>
+      <p>Pantai Lestari memiliki kawasan hutan mangrove yang menjadi tempat wisata alam sekaligus ruang belajar lingkungan. Kawasan ini berada di pesisir Desa Suka Bahari. Deretan pohon mangrove tumbuh rapat di sepanjang perairan dangkal dan menjadi tempat hidup berbagai satwa.</p>
+      <p>Pengunjung dapat menyusuri jembatan kayu yang membentang di antara pepohonan. Di beberapa bagian tersedia gazebo untuk beristirahat. Menara pandang juga dibangun agar pengunjung dapat melihat hamparan mangrove dari tempat yang lebih tinggi. Selain menikmati pemandangan, pengunjung dapat mengenal fungsi akar mangrove dalam menjaga garis pantai.</p>
+      <p>Ekosistem mangrove di Pantai Lestari menjadi habitat bagi kepiting bakau, udang, dan burung kuntul. Akar-akar mangrove menjadi tempat berlindung bagi hewan-hewan kecil, sedangkan kawasan perairannya menyediakan sumber makanan bagi berbagai satwa. Karena itu, pengunjung diimbau menjaga kebersihan dan tidak merusak tumbuhan maupun habitat hewan.</p>`,
+    prompt: "Pernyataan yang paling tepat untuk menggambarkan informasi dalam teks tersebut adalah ...",
+    options: [
+      "Lokasi Desa Suka Bahari, Fasilitas/Daya Tarik: Jembatan kayu dan gazebo, Contoh satwa Kepiting Bakau dan burung kuntul",
+      "Lokasi Desa Suka Bahari, Fasilitas/Daya Tarik: Jembatan kayu dan air terjun, Contoh satwa Kepiting Bakau dan burung kuntul",
+      "Lokasi Desa Maju Sejahtera, Fasilitas/Daya Tarik: Jembatan kayu dan gazebo, Contoh satwa Kepiting Bakau dan burung kuntul",
+      "Lokasi Desa Maju Sejahtera, Fasilitas/Daya Tarik: Jembatan kayu dan gazebo, Contoh satwa Rusa dan Kupu-kupu"
+    ],
+    answer: 0,
+    explanation: "Teks menyebutkan lokasi di pesisir Desa Suka Bahari (paragraf 1), fasilitas jembatan kayu dan gazebo (paragraf 2), serta satwa kepiting bakau dan burung kuntul (paragraf 3)."
+  },
+  {
+    id: 2,
+    type: "mcma",
+    typeLabel: "Pilihan Ganda Kompleks (MCMA)",
+    illus: "tamanKota",
+    passage: `<p class="font-bold text-teal-900">Rindangnya Taman Hutan Kota di Tengah Kesibukan Kota</p>
+      <p>Taman Hutan Kota Rindang Asih di Kota Sumber Jaya adalah tempat yang menawarkan kesegaran di tengah hiruk pikuk kota. Taman ini terletak di dekat Alun-Alun Kota, kawasannya terbagi menjadi beberapa zona menarik seperti Jalur Lari, Taman Baca, dan Kebun Anggrek. Luasnya sekitar sepuluh hektare, dipenuhi pohon trembesi dengan tajuk lebar yang menaungi seluruh area.</p>
+      <p>Begitu melangkah masuk, pengunjung langsung merasakan udara yang jauh lebih sejuk dibandingkan jalan raya yang padat dan panas di luar taman. Suara kendaraan perlahan menghilang, berganti kicau burung dan gemerisik dedaunan. Banyak warga datang untuk berolahraga, membaca, atau sekadar beristirahat dari penatnya aktivitas. Tak heran jika tempat ini disebut sebagai "oase di tengah kota".</p>
+      <p>Selain sejuk, taman ini juga menjadi rumah bagi beragam satwa seperti burung gereja, tupai, dan kupu-kupu. Ada jalur batu yang bisa dilewati sambil menikmati teduhnya pepohonan. Setiap akhir pekan, pengelola mengajak anak-anak sekolah menanam pohon bersama.</p>
+      <p>Taman Hutan Kota Rindang Asih bukan hanya nyaman dipandang mata, tetapi juga punya peran penting bagi lingkungan. Pepohonannya membantu menyerap debu dan menurunkan suhu udara sekaligus menjadi lokasi belajar mencintai alam sejak dini.</p>`,
+    prompt: 'Istilah "oase di tengah kota" dalam teks adalah ... (Pilih semua jawaban benar, lebih dari satu)',
+    options: [
+      "Tempat yang teduh dan menyejukkan di tengah kawasan kota yang padat dan panas",
+      "Tempat yang memberi rasa nyaman dan tenang bagi orang yang lelah dari kesibukan kota",
+      "Tempat yang memiliki sumber air melimpah sehingga sering dijadikan tempat berenang.",
+      "Tempat yang memiliki pegunungan sejuk sehingga sering dijadikan tempat rekreasi keluarga"
+    ],
+    answer: [0, 1],
+    explanation: 'Ungkapan "oase di tengah kota" menggambarkan taman yang teduh, sejuk, nyaman, dan menenangkan sebagai pelepas penat dari kesibukan serta panasnya kota.'
+  },
+  {
+    id: 3,
+    type: "category",
+    typeLabel: "Pilihan Ganda Kompleks (Kategori)",
+    illus: "festivalLayang",
+    passage: `<p class="font-bold text-teal-900">Meriahnya Festival Budaya di Indonesia</p>
+      <p>Festival Layang-Layang Pantai Bayu Segara di Kabupaten Tirta Bayu adalah acara tahunan yang memeriahkan langit pesisir. Festival ini digelar di hamparan pasir dekat Pelabuhan Karang Mas, kawasannya terbagi menjadi beberapa area menarik seperti Lapangan Lomba, Lorong Kuliner, dan Panggung Seni. Pesertanya mencapai sekitar dua ratus orang, membawa layang-layang berbentuk ikan, burung, dan naga yang berwarna cerah.</p>
+      <p>Begitu tiba di lokasi, pengunjung akan disambut oleh deretan layang-layang raksasa dan tiupan angin laut yang menyegarkan. Banyak spot foto menarik seperti gerbang layang-layang, ayunan pasir, dan menara bendera. Tak heran jika acara ini disebut sebagai "pesta langit" di Tirta Bayu.</p>
+      <p>Selain meriah, festival ini juga menjadi ajang bagi para perajin lokal. Ada layang-layang buatan tangan, anyaman bambu, dan kain batik yang dijual di sepanjang pantai. Jika ingin lebih dekat dengan budaya setempat, pengunjung juga bisa mengikuti kelas membuat layang-layang bersama para perajin.</p>
+      <p>Festival Layang-Layang Pantai Bayu Segara bukan hanya seru ditonton, tetapi juga punya peran penting bagi masyarakat. Acara ini ibarat wadah pelestarian tradisi pesisir yang menjaga kebiasaan lama tetap hidup sekaligus menjadi sarana belajar mencintai budaya sejak dini.</p>
+      <div class="mt-2 pt-2 border-t border-slate-200 space-y-1">
+        <p><strong>Dinda:</strong> "Menurutku, judul Meriahnya Festival Budaya di Indonesia kurang tepat. Teksnya hanya fokus membahas satu festival layang-layang di Pantai Bayu Segara, bukan festival budaya di seluruh Indonesia."</p>
+        <p><strong>Raka:</strong> "Setuju. Kalau mau pakai judul itu, isi teks seharusnya membahas beberapa festival budaya di daerah lain juga. Bukan satu acara saja."</p>
+        <p><strong>Salsa:</strong> "Tapi, judul itu menurutku masih cocok, kok. Soalnya, festival layang-layang juga bagian dari festival budaya di Indonesia. Jadi, tetap mewakili."</p>
+      </div>`,
+    prompt: "Pendapat siapa yang tepat dalam menggambarkan kesesuaian judul dengan isi teks tersebut? Pilih Benar atau Salah untuk setiap pernyataan!",
+    cols: ["Benar", "Salah"],
+    rows: [
+      { text: "Dinda karena isi teks hanya fokus membahas Festival Layang-Layang Pantai Bayu Segara", answer: 0 },
+      { text: "Raka karena judul lebih cocok jika membahas beberapa festival budaya lain juga.", answer: 0 },
+      { text: "Salsa karena satu festival layang-layang dapat mewakili seluruh festival budaya di Indonesia.", answer: 1 }
+    ],
+    explanation: "Isi teks hanya membahas satu acara spesifik di Kabupaten Tirta Bayu sehingga judul 'Meriahnya Festival Budaya di Indonesia' terlalu umum. Pendapat Dinda dan Raka Benar, sedangkan Salsa Salah."
+  },
+  {
+    id: 4,
+    type: "mcma",
+    typeLabel: "Pilihan Ganda Kompleks (MCMA)",
+    illus: "rujak",
+    passage: `<p>Rujak merupakan salah satu makanan yang dikenal di berbagai daerah di Indonesia. Makanan ini umumnya dibuat dari aneka buah yang dipotong atau diserut, kemudian disajikan bersama bumbu bercita rasa manis, asam, dan pedas.</p>
+      <p>Bahan rujak dapat berbeda-beda sesuai kebiasaan masyarakat dan ketersediaan bahan di daerah masing-masing. Ada rujak yang menggunakan mangga muda, nanas, bengkuang, mentimun, atau jambu. Bumbu rujak pun memiliki variasi, misalnya bumbu kacang yang diulek bersama gula merah, asam, dan cabai.</p>
+      <p>Di sejumlah daerah, rujak berkembang menjadi sajian dengan ciri khas tersendiri. Perbedaan bahan, cara mengolah, dan bumbu membuat nama serta rasa rujak menjadi beragam. Keragaman tersebut menunjukkan bahwa makanan yang dikenal luas dapat menyesuaikan diri dengan selera dan kekayaan bahan pangan setempat.</p>`,
+    prompt: "Berdasarkan teks tersebut, kesimpulan yang tepat untuk menunjukkan keragaman rujak di Indonesia adalah ... (Jawaban benar lebih dari satu)",
+    options: [
+      "Bahan buah pada rujak selalu sama di setiap daerah.",
+      "Bahan rujak dapat menyesuaikan ketersediaan pangan di daerah masing-masing.",
+      "Rujak memiliki variasi bahan, cara pengolahan, dan bumbu yang menjadi ciri khas daerah.",
+      "Rujak harus disajikan dengan bumbu kacang yang memiliki rasa dan komposisi sama."
+    ],
+    answer: [1, 2],
+    explanation: "Teks menjelaskan bahwa rujak menyesuaikan ketersediaan bahan pangan setempat dan memiliki variasi bahan, cara pengolahan, serta bumbu khas tiap daerah."
+  },
+  {
+    id: 5,
+    type: "category",
+    typeLabel: "Pilihan Ganda Kompleks (Kategori)",
+    illus: "bakwan",
+    passage: `<p>Bakwan merupakan gorengan yang banyak dijumpai di Indonesia. Makanan ini mengalami perkembangan dari waktu ke waktu. Pada awalnya, bakwan dikenal sebagai olahan daging yang dicampur tepung, kemudian digoreng hingga matang.</p>
+      <p>Perkembangan kuliner dari negara lain turut memengaruhi cara masyarakat mengolah makanan. Teknik menggoreng bahan berbalut tepung, seperti pada tempura dari Jepang, ikut dikenal dan memengaruhi variasi gorengan di Indonesia.</p>
+      <p>Saat ini, bakwan umumnya dibuat dari adonan tepung yang dicampur aneka sayuran, seperti kol, wortel, dan tauge. Beberapa penjual juga menambahkan bahan lain, misalnya udang, sosis, atau bakso. Dengan demikian, bahan bakwan yang disajikan sekarang lebih beragam dibandingkan bentuk awal yang dikenal.</p>`,
+    prompt: "Apa perbedaan bakwan sebelum dan sesudah mengalami perkembangan seperti dijelaskan dalam teks? Tentukan kolom Sebelum atau Sesudah!",
+    cols: ["Sebelum", "Sesudah"],
+    rows: [
+      { text: "Berisi aneka sayuran, seperti kol, wortel, dan tauge", answer: 1 },
+      { text: "Dikenal sebagai olahan daging yang dicampur tepung.", answer: 0 },
+      { text: "Dapat ditambahkan bahan lain, seperti udang, sosis, atau bakso", answer: 1 }
+    ],
+    explanation: "Pada awalnya (Sebelum), bakwan berupa olahan daging dicampur tepung. Sekarang (Sesudah), bakwan berisi sayuran serta tambahan udang, sosis, atau bakso."
+  },
+  {
+    id: 6,
+    type: "mcma",
+    typeLabel: "Pilihan Ganda Kompleks (MCMA)",
+    illus: "isiUlangSekolah",
+    passage: `<p><strong>Raka:</strong> "Wah, tempat isi ulang air di sekolah sekarang ramai. Aku senang tidak perlu membeli air minum dalam botol plastik setiap hari."</p>
+      <p><strong>Mira:</strong> "Aku juga membawa kotak makan sendiri. Awalnya terasa merepotkan, tetapi sekarang sudah terbiasa."</p>
+      <p><strong>Dito:</strong> "Kalau hanya kita bertiga yang melakukannya, memangnya ada pengaruhnya? Sampah plastik di sekolah masih banyak."</p>
+      <p><strong>Mira:</strong> "Perubahan besar bisa dimulai dari kebiasaan kecil. Kalau semakin banyak siswa membawa wadah pakai ulang, sampah kemasan tentu bisa berkurang."</p>
+      <p><strong>Raka:</strong> "Benar. Kita juga bisa mengajak teman-teman memilah sampah agar botol plastik yang masih bisa didaur ulang tidak tercampur dengan sampah lain."</p>
+      <p><strong>Dito:</strong> "Aku paham sekarang. Mulai besok aku akan membawa botol minum sendiri dan mengajak teman sebangkuku."</p>`,
+    prompt: "Nilai-nilai yang dapat disimpulkan dari percakapan tersebut adalah ... (Jawaban benar lebih dari satu)",
+    options: [
+      "Menjaga lingkungan dapat dilakukan melalui kebiasaan sederhana dalam kehidupan sehari-hari.",
+      "Kepedulian terhadap lingkungan akan lebih bermanfaat jika diwujudkan dalam tindakan nyata.",
+      "Upaya seseorang tidak akan berarti apabila belum diikuti oleh seluruh warga sekolah.",
+      "Mengajak orang lain melakukan kebiasaan baik dapat membantu memperluas dampak positif."
+    ],
+    answer: [0, 1, 3],
+    explanation: "Perubahan besar dimulai dari kebiasaan sederhana sehari-hari, tindakan nyata memakai wadah ulang, dan mengajak teman untuk memperluas dampak positif."
+  },
+  {
+    id: 7,
+    type: "single",
+    typeLabel: "Pilihan Ganda",
+    illus: "sampahTaman",
+    passage: `<p><strong>Nisa:</strong> "Lihat, banyak bungkus makanan dan gelas plastik berserakan di dekat tempat sampah."</p>
+      <p><strong>Bima:</strong> "Iya. Padahal tempat sampahnya ada di sana. Sepertinya ada pengunjung yang membuang sampah sembarangan."</p>
+      <p><strong>Reno:</strong> "Sudahlah, biarkan saja. Itu bukan sampah kita. Lebih baik kita lanjut bermain."</p>
+      <p><strong>Nisa:</strong> "Kalau semua orang berpikir begitu, taman ini akan semakin kotor. Kita tidak boleh <u>berpangku tangan</u> melihat keadaan seperti ini."</p>
+      <p><strong>Bima:</strong> "Betul. Kita bisa memungut sampah yang ada di sekitar kita, lalu membuangnya sesuai jenisnya."</p>
+      <p><strong>Reno:</strong> "Kalian benar. Aku tadi hanya memikirkan diri sendiri. Ayo, aku ikut membantu."</p>`,
+    prompt: "Makna ungkapan berpangku tangan berdasarkan dialog yang diucapkan Nisa adalah ...",
+    options: [
+      "bekerja sama menyelesaikan suatu pekerjaan",
+      "tidak melakukan apa-apa ketika melihat suatu masalah",
+      "meminta orang lain bertanggung jawab atas kesalahan",
+      "mengerjakan sesuatu dengan terburu-buru"
+    ],
+    answer: 1,
+    explanation: "Ungkapan 'berpangku tangan' berarti berdiam diri atau tidak melakukan apa-apa saat melihat suatu masalah yang memerlukan tindakan."
+  },
+  {
+    id: 8,
+    type: "category",
+    typeLabel: "Pilihan Ganda Kompleks (Kategori)",
+    illus: "pilihBotol",
+    passage: `<p>Laras, Fajar, dan Nita sedang berbincang saat istirahat di sekolah.</p>
+      <p><strong>Laras:</strong> (menunjukkan botol minumnya) "Aku selalu membawa botol ini dari rumah. Jadi, aku tidak perlu membeli minuman dalam kemasan setiap hari."</p>
+      <p><strong>Fajar:</strong> "Menurutku membawa botol sendiri merepotkan. Lebih mudah membeli minuman, lalu membuang botolnya setelah habis."</p>
+      <p><strong>Nita:</strong> "Padahal, sampah plastik dapat menumpuk dan mencemari lingkungan. Di sekolah juga sudah tersedia tempat isi ulang air."</p>
+      <p><strong>Laras:</strong> "Benar. Kebiasaan kecil seperti membawa botol pakai ulang bisa membantu mengurangi sampah."</p>
+      <p><strong>Fajar:</strong> "Kalau begitu, aku ingin mencoba. Tetapi aku belum punya botol yang cocok."</p>
+      <p><strong>Nita:</strong> "Kamu bisa memilih botol pakai ulang yang nyaman digunakan. Kita juga dapat mengajak teman-teman mengurangi pembelian minuman kemasan."</p>
+      <p><strong>Fajar:</strong> "Ide bagus! Mulai besok aku akan membawa botol sendiri dan mengingatkan teman-teman untuk mengurangi sampah plastik."</p>`,
+    prompt: "Setelah membaca cerita tersebut, Rani ingin mulai melakukan aksi peduli lingkungan seperti Laras dan Nita. Tentukan apakah tindakan berikut Sesuai atau Tidak Sesuai dengan pesan dalam cerita!",
+    cols: ["Sesuai", "Tidak Sesuai"],
+    rows: [
+      { text: "Membawa botol minum pakai ulang dan mengisinya kembali di sekolah.", answer: 0 },
+      { text: "Tetap membeli minuman kemasan setiap hari karena botol plastik dapat langsung dibuang.", answer: 1 },
+      { text: "Mengajak teman-teman mengurangi pembelian minuman dalam kemasan", answer: 0 }
+    ],
+    explanation: "Pesan dalam percakapan mengajak siswa membawa botol pakai ulang, memanfaatkan tempat isi ulang air di sekolah, dan mengajak teman mengurangi minuman kemasan."
+  },
+  {
+    id: 9,
+    type: "single",
+    typeLabel: "Pilihan Ganda",
+    illus: "kupuKupu",
+    passage: `<p>Buku harianku,</p>
+      <p>Pagi ini, Ayah mengajakku mengamati kupu-kupu di taman. Ada kupu-kupu berwarna kuning, jingga, dan biru yang terbang di antara bunga-bunga.</p>
+      <p>Ayah menjelaskan bahwa kupu-kupu memiliki dua pasang sayap. Kupu-kupu dewasa mengisap nektar atau sari bunga sebagai sumber makanan. Saat hinggap dari satu bunga ke bunga lain, kupu-kupu dapat membantu proses penyerbukan.</p>
+      <p>Ayah juga bercerita tentang daur hidup kupu-kupu. Kupu-kupu bermula dari telur, kemudian menjadi ulat, berubah menjadi kepompong, dan akhirnya menjadi kupu-kupu dewasa.</p>
+      <p>Aku senang sekali bisa belajar langsung di taman. Sekarang aku tahu bahwa kupu-kupu bukan hanya indah dilihat, tetapi juga memiliki peran bagi tumbuhan.</p>`,
+    prompt: "Berdasarkan teks tersebut, makanan kupu-kupu dewasa adalah ...",
+    options: [
+      "Daun muda",
+      "Nektar atau sari bunga",
+      "Buah yang telah jatuh",
+      "Air hujan"
+    ],
+    answer: 1,
+    explanation: "Paragraf kedua menyatakan: 'Kupu-kupu dewasa mengisap nektar atau sari bunga sebagai sumber makanan.'"
+  },
+  {
+    id: 10,
+    type: "mcma",
+    typeLabel: "Pilihan Ganda Kompleks (MCMA)",
+    illus: "berkebunNenek",
+    passage: `<p>Sabtu pagi, Nenek mengajakku berkebun di halaman rumah. Kami menyiapkan pot, tanah, dan beberapa bibit bunga. Nenek mengajariku cara memindahkan bibit ke dalam pot tanpa merusak akarnya. Aku senang karena bisa belajar hal baru langsung dari Nenek.</p>
+      <p>Setelah selesai menanam, kami menyiram tanaman bersama-sama. Nenek berpesan agar tanaman dirawat dengan sabar dan tidak lupa disiram. Setiap sore, aku menyempatkan diri memeriksa pot-pot itu.</p>
+      <p>Beberapa minggu kemudian, daun-daun kecil mulai tumbuh. Ada satu tanaman yang bahkan mulai berbunga. Aku segera memanggil Nenek untuk melihatnya. Nenek tersenyum dan memujiku karena rajin merawat tanaman.</p>
+      <p>Aku bahagia sekali. Selain melihat tanaman tumbuh, aku juga senang bisa menghabiskan waktu bersama Nenek. Rasanya menyenangkan ketika usaha kecil yang kami lakukan bersama membuahkan hasil.</p>`,
+    prompt: 'Berdasarkan cerita di atas, hal yang membuat tokoh "Aku" merasa senang adalah ... (Jawaban benar lebih dari satu)',
+    options: [
+      "Belajar cara menanam bibit bunga dari nenek.",
+      "Mendapatkan hadiah berupa pot bunga baru dari nenek.",
+      "Melihat tanaman yang dirawatnya mulai tumbuh dan berbunga.",
+      "Menghabiskan waktu berkebun bersama nenek"
+    ],
+    answer: [0, 2, 3],
+    explanation: "Tokoh 'Aku' senang karena belajar memindahkan bibit dari Nenek, melihat tanaman tumbuh dan berbunga, serta menghabiskan waktu bersama Nenek."
+  },
+  {
+    id: 11,
+    type: "category",
+    typeLabel: "Pilihan Ganda Kompleks (Kategori)",
+    illus: "resepPancake",
+    passage: `<p class="font-bold text-teal-900">Pancake Sederhana</p>
+      <p>Pancake adalah makanan yang terbuat dari adonan tepung terigu, susu, dan telur yang dimasak di atas wajan datar. Pancake mudah dibuat sendiri di rumah dan biasanya disajikan sebagai sarapan atau camilan.</p>
+      <p>Dalam adonan pancake, tepung menjadi bahan utama yang membentuk tekstur. Susu dan telur membuat adonan lembut dan kenyal, sedangkan baking powder membantu adonan mengembang sehingga pancake menjadi empuk. Proses pembuatan pancake sederhana dapat dilakukan sendiri dengan bahan-bahan dan langkah-langkah seperti pada gambar di atas.</p>
+      <p>Setelah ditimbang dengan benar, satu resep di atas menghasilkan 8 pancake. <strong>Dina akan membuat 24 pancake</strong> untuk acara ulang tahun temannya. Persediaan bahan yang dimiliki Dina adalah <strong>600 gr tepung terigu, 500 ml susu, 6 butir telur, 100 gr gula, dan 12 gr baking powder</strong>.</p>`,
+    prompt: "Apakah bahan yang tersedia cukup? Tentukan Benar atau Salah untuk setiap pernyataan berikut!",
+    cols: ["Benar", "Salah"],
+    rows: [
+      { text: "Tepung terigu yang tersedia tepat cukup untuk membuat 24 pancake", answer: 0 },
+      { text: "Susu yang tersedia cukup untuk membuat 24 pancake.", answer: 1 },
+      { text: "Baking powder yang tersedia cukup untuk membuat 24 pancake.", answer: 1 },
+      { text: "Fungsi baking powder pada resep adalah membuat adonan lembut dan kenyal", answer: 1 }
+    ],
+    explanation: "24 pancake = 3 resep. Kebutuhan: tepung terigu 3×200 gr = 600 gr (tersedia 600 gr → Benar); susu 3×200 ml = 600 ml (tersedia 500 ml → Salah); baking powder 3×5 gr = 15 gr (tersedia 12 gr → Salah). Fungsi baking powder adalah mengembangkan adonan agar empuk (Salah)."
+  },
+  {
+    id: 12,
+    type: "mcma",
+    typeLabel: "Pilihan Ganda Kompleks (MCMA)",
+    illus: "resepPancake",
+    passage: `<p class="font-bold text-teal-900">Pancake Sederhana</p>
+      <p>Perhatikan gambar takaran bahan dan keterangan konversi untuk <strong>1 resep (8 pancake)</strong>: 2 gelas tepung terigu (1 gelas = 100 gr), 1 gelas susu (1 gelas = 200 ml), 2 butir telur, 2 sendok makan gula (1 sdm = 15 gr), dan 1 sendok teh baking powder (1 sdt = 5 gr).</p>`,
+    prompt: "Untuk membuat 1 resep pancake dibutuhkan bahan-bahan berikut! (Jawaban benar lebih dari satu)",
+    options: [
+      "2 gelas tepung terigu",
+      "30 gram gula",
+      "4 butir telur",
+      "200 ml susu"
+    ],
+    answer: [0, 1, 3],
+    explanation: "1 resep membutuhkan 2 gelas tepung terigu, 2 sdm gula (2 × 15 gr = 30 gram), 1 gelas susu (200 ml), dan 2 butir telur (bukan 4 butir)."
+  },
+  {
+    id: 13,
+    type: "single",
+    typeLabel: "Pilihan Ganda",
+    illus: "barapanKebo",
+    passage: `<p class="font-bold text-teal-900">Barapan Kebo di Sumbawa</p>
+      <p>Rani dan Bayu senang sekali hari ini karena Ibu dan Ayah akan mengajak mereka menonton Barapan Kebo di Kabupaten Sumbawa. Masyarakat Sumbawa menggelar Barapan Kebo menjelang musim tanam padi, dan orang tuanya ingin mengenalkan tradisi tersebut kepada mereka.</p>
+      <p>Ini adalah kedua kalinya Rani dan Bayu pergi ke arena Barapan Kebo. Dulu, mereka berangkat naik bentor dari depan Dalam Loka, istana peninggalan Kesultanan Sumbawa. Kali ini, mereka akan berjalan kaki melewati jalan setapak di pematang sawah. Jalan itu dibersihkan khusus oleh warga desa setiap kali tradisi ini digelar. Mereka berangkat setelah sarapan.</p>
+      <p>Pagi itu, banyak warga berjalan kaki menuju arena sawah berlumpur. Semua orang memakai pakaian adat Sumbawa, termasuk keluarga Rani dan Bayu. Di arena, mereka menyaksikan sepasang kerbau berlari kencang menarik joki yang berdiri di atas papan kayu. Acaranya sangat meriah. Rani dan Bayu senang bisa mengenal kebudayaan Sumbawa melalui Barapan Kebo.</p>
+      <p>Namun, ketika mereka tiba di arena, mereka kecewa karena hujan deras turun. Lomba harus dihentikan karena arena terlalu licin dan berbahaya. Rani dan Bayu merasa sedih karena tidak bisa menyaksikan semua perlombaan yang telah mereka nantikan. Meskipun begitu, mereka tetap berusaha menikmati suasana dengan berkeliling kampung dan mencicipi madu Sumbawa serta jajanan khas desa. Mereka belajar bahwa tidak semua hal bisa berjalan sesuai rencana, dan yang terpenting adalah tetap bersyukur serta menjalani dengan baik apa yang ada.</p>`,
+    prompt: "Bagaimana cara keluarga Rani dan Bayu pergi ke arena Barapan Kebo saat pertama kalinya?",
+    options: [
+      "Berjalan kaki melewati jalan setapak di pematang sawah",
+      "Naik bentor dari depan Dalam Loka",
+      "Naik mobil melewati jalan setapak di pematang sawah",
+      "Berjalan kaki dari depan Dalam Loka"
+    ],
+    answer: 1,
+    explanation: "Pada paragraf kedua dijelaskan bahwa pada kunjungan pertama dulu, mereka berangkat naik bentor dari depan Dalam Loka."
+  },
+  {
+    id: 14,
+    type: "mcma",
+    typeLabel: "Pilihan Ganda Kompleks (MCMA)",
+    illus: "barapanKebo",
+    passage: `<p class="font-bold text-teal-900">Barapan Kebo di Sumbawa</p>
+      <p>Ketika tiba di arena, hujan deras turun sehingga lomba harus dihentikan karena arena terlalu licin dan berbahaya. Meskipun sedih, Rani dan Bayu tetap berusaha menikmati suasana dengan berkeliling kampung dan mencicipi madu Sumbawa serta jajanan khas desa. Mereka belajar bahwa tidak semua hal bisa berjalan sesuai rencana, dan yang terpenting adalah tetap bersyukur serta menjalani dengan baik apa yang ada.</p>`,
+    prompt: "Apa peristiwa yang membuat Rani dan Bayu berpikir bahwa bersyukur adalah hal yang penting di dalam hidup mereka? (Jawaban benar lebih dari satu)",
+    options: [
+      "Lomba dihentikan sehingga mereka memilih berkeliling kampung.",
+      "Keluarga Rani berjalan kaki menuju arena meskipun hujan turun.",
+      "Perlombaan tidak dapat dilanjutkan, mereka memilih mencicipi madu Sumbawa dan jajanan khas desa.",
+      "Mereka menikmati suasana dan jajanan khas desa"
+    ],
+    answer: [0, 2, 3],
+    explanation: "Meskipun lomba dihentikan karena hujan, Rani dan Bayu tetap bersyukur dengan berkeliling kampung, menikmati suasana, serta mencicipi madu Sumbawa dan jajanan khas desa."
+  },
+  {
+    id: 15,
+    type: "single",
+    typeLabel: "Pilihan Ganda",
+    illus: "barapanKebo",
+    passage: `<p class="font-bold text-teal-900">Barapan Kebo di Sumbawa</p>
+      <p>Rani dan Bayu belajar bahwa tidak semua hal bisa berjalan sesuai rencana, dan yang terpenting adalah tetap bersyukur serta menjalani dengan baik apa yang ada ketika hujan deras membatalkan perlombaan yang mereka nantikan.</p>`,
+    prompt: "Berdasarkan cerita, apa yang akan kamu lakukan jika rencana bermain layang-layang di lapangan batal akibat hujan?",
+    options: [
+      "Berlapang dada dan memilih menyusun permainan menyenangkan lain di rumah.",
+      "Merasa sedih sehingga memilih melihat hujan dari jendela sambil berharap hujan segera reda.",
+      "Bersikap biasa-biasa saja dan memilih berdiam diri di rumah tanpa aktivitas apa pun.",
+      "Memilih melanjutkan tidur sambil berharap hujan reda ketika sudah bangun nanti."
+    ],
+    answer: 0,
+    explanation: "Sikap berlapang dada dan mencari kegiatan positif pengganti di rumah mencerminkan teladan Rani dan Bayu dalam menghadapi rencana yang batal karena hujan."
+  },
+  {
+    id: 16,
+    type: "single",
+    typeLabel: "Pilihan Ganda",
+    illus: "diagramMembaca",
+    passage: `<p>Sekolah kami menjalankan program membaca 15 menit setiap pagi. Diagram di atas menunjukkan rata-rata buku yang dibaca setiap siswa dalam seminggu. Kepala sekolah mengatakan bahwa perpustakaan kini lebih ramai dikunjungi.</p>`,
+    prompt: "Berdasarkan teks dan diagram, fokus utama teks tersebut adalah ...",
+    options: [
+      "Perpustakaan sekolah menjadi lebih ramai",
+      "Program membaca 15 menit meningkatkan jumlah buku yang dibaca siswa",
+      "Siswa membaca tujuh buku pada minggu pertama",
+      "Kepala sekolah membuat program membaca"
+    ],
+    answer: 1,
+    explanation: "Diagram menunjukkan peningkatan rata-rata buku yang dibaca siswa dari 2 buku (Minggu 1), 4 buku (Minggu 4), menjadi 7 buku (Minggu 8) berkat program membaca 15 menit."
+  },
+  {
+    id: 17,
+    type: "single",
+    typeLabel: "Pilihan Ganda",
+    illus: "sabtuBersih",
+    passage: `<p class="font-bold text-teal-900">Sabtu Bersih di SD Sumbawa Hijau</p>
+      <p>Pagi itu, halaman SD Sumbawa Hijau tampak berbeda dari biasanya. Rina, Beni, dan teman-teman sekelasnya tidak langsung masuk ke ruang kelas, melainkan berkumpul di lapangan sambil membawa alat kebersihan masing-masing. Semalam hujan deras disertai angin kencang membuat daun-daun kering berserakan dan beberapa pot tanaman terguling.</p>
+      <p>Beni yang semula mengeluh karena tangannya kotor terkena tanah basah, perlahan mulai bersemangat melihat Rina dengan telaten menyapu sudut lapangan yang paling rimbun. Tanpa diminta, Beni segera mengambil kantong plastik besar untuk menampung daun-daun yang dikumpulkan Rina, sementara Siti sigap menegakkan kembali pot bunga dan menyiramnya. Pekerjaan yang tadinya terasa berat dan membosankan itu pun selesai jauh lebih cepat sebelum bel masuk berbunyi. Saat melihat halaman sekolah kembali asri, Beni tersenyum lega dan menyadari bahwa ia tidak perlu lagi merasa terbebani.</p>`,
+    prompt: "Berdasarkan keseluruhan isi cerita tersebut, simpulan yang paling tepat mengenai peristiwa yang terjadi di SD Sumbawa Hijau adalah ...",
+    options: [
+      "Hujan deras dan angin kencang selalu membuat siswa SD Sumbawa Hijau harus membersihkan halaman sebelum masuk kelas.",
+      "Pekerjaan berat di lingkungan sekolah akan terasa ringan dan cepat selesai apabila dikerjakan bersama-sama dengan penuh kesadaran.",
+      "Rina dan Siti merupakan siswa yang paling rajin di kelas sehingga mampu menyelesaikan tugas kebersihan tanpa bantuan siapa pun.",
+      "Sikap mengeluh saat bekerja bakti adalah hal yang wajar dilakukan siswa ketika menghadapi lingkungan sekolah yang kotor."
+    ],
+    answer: 1,
+    explanation: "Pekerjaan membersihkan halaman yang awalnya terasa berat menjadi ringan dan cepat selesai karena dikerjakan bersama-sama oleh Rina, Beni, dan Siti."
+  },
+  {
+    id: 18,
+    type: "mcma",
+    typeLabel: "Pilihan Ganda Kompleks (MCMA)",
+    illus: "perpustakaanSudut",
+    passage: `<p class="font-bold text-teal-900">Sahabat di Sudut Perpustakaan</p>
+      <p>Jam istirahat telah tiba. Rani dan Dimas segera bergegas menuju perpustakaan sekolah. Hari ini mereka ingin mencari buku cerita tentang petualangan di hutan. Setelah berkeliling rak buku, akhirnya mereka menemukan satu buku bersampul biru yang tampak menarik.</p>
+      <p>Mereka duduk berdampingan di sebuah meja kayu. Dimas membuka buku itu dengan hati-hati, lalu mereka membacanya bersama sambil sesekali menunjuk gambar di dalamnya. Di sudut meja mereka, terdapat tumpukan lima buku yang belum sempat dirapikan petugas dan sebuah pot tanaman hijau kecil yang membuat suasana terasa sejuk. Namun, karena asyik membaca, mereka lupa bahwa bel masuk kelas akan segera berbunyi lima menit lagi.</p>`,
+    prompt: "Berdasarkan teks cerita dan ilustrasi di atas, manakah pernyataan berikut yang menunjukkan kesesuaian antara isi teks dengan gambar? (Jawaban benar lebih dari satu)",
+    options: [
+      "Ilustrasi menggambarkan tokoh utama perempuan dan laki-laki yang sedang membaca satu buku secara bersama-sama sesuai dengan isi cerita.",
+      "Suasana latar tempat pada ilustrasi sudah sesuai karena menampilkan jam dinding yang menunjukkan waktu lima menit sebelum bel masuk berbunyi.",
+      "Detail benda di atas meja pada ilustrasi telah sesuai dengan teks, yakni adanya tumpukan buku dan sebuah tanaman hijau dalam pot.",
+      "Ilustrasi kurang sesuai dengan teks karena menggambarkan kedua tokoh sedang berdiri memilih buku di rak, bukan duduk di meja kayu."
+    ],
+    answer: [0, 2],
+    explanation: "Ilustrasi menampilkan Rani dan Dimas membaca satu buku bersama-sama di meja kayu yang di atasnya terdapat tumpukan buku dan pot tanaman hijau kecil."
+  },
+  {
+    id: 19,
+    type: "single",
+    typeLabel: "Pilihan Ganda",
+    illus: "sahabatPustaka",
+    passage: `<p class="font-bold text-teal-900">Program "Sahabat Pustaka" SD Sumbawa Unggul</p>
+      <p>Ketentuan penghargaan "Sahabat Pustaka": (1) Mengunjungi perpustakaan minimal 12 kali/bulan dan wajib mengisi buku tamu sebelum mengambil buku; (2) Meminjam &amp; membaca minimal 5 judul buku cerita/pengetahuan umum (tidak termasuk majalah anak); (3) Menulis ringkasan jurnal literasi dan menyerahkannya sebelum bel masuk; (4) Menjaga ketertiban &amp; mengembalikan buku sesuai kode warna.</p>
+      <ul class="list-disc pl-5 space-y-1">
+        <li><strong>Dina:</strong> berkunjung 14 kali, membaca 6 buku cerita, selalu menulis ringkasan jurnal tepat waktu, dan mengembalikan buku sesuai kode warna.</li>
+        <li><strong>Bima:</strong> berkunjung 16 kali, membaca 4 buku pengetahuan umum serta 3 majalah anak, selalu menulis ringkasan, dan menjaga ketertiban.</li>
+        <li><strong>Raka:</strong> berkunjung 12 kali, membaca 5 buku cerita, selalu mengembalikan buku sesuai kode warna, tetapi sering menyerahkan ringkasan jurnal keesokan harinya.</li>
+        <li><strong>Sari:</strong> berkunjung 15 kali, membaca 7 buku cerita, selalu menulis ringkasan jurnal sebelum bel masuk, tetapi lupa mengisi buku tamu 4 kali.</li>
+      </ul>`,
+    prompt: 'Berdasarkan ketentuan yang tertulis pada teks di atas, siapakah siswa yang berhak menerima penghargaan "Sahabat Pustaka" pada bulan Oktober?',
+    options: [
+      "Bima, karena ia memiliki jumlah kunjungan paling banyak, yaitu 16 kali, dan membaca total 7 bahan bacaan.",
+      "Raka, karena ia sudah memenuhi batas minimal 12 kali kunjungan, membaca 5 buku cerita, dan menata buku sesuai kode warna.",
+      "Dina, karena ia memenuhi seluruh syarat jumlah kunjungan, jenis dan jumlah buku yang dibaca, serta ketepatan waktu menyerahkan jurnal.",
+      "Sari, karena ia membaca buku cerita paling banyak dibandingkan teman-temannya dan selalu mengumpulkan jurnal sebelum bel masuk."
+    ],
+    answer: 2,
+    explanation: "Hanya Dina yang memenuhi seluruh syarat tanpa pelanggaran. Bima kurang jumlah buku non-majalah, Raka terlambat menyerahkan jurnal, dan Sari lupa mengisi buku tamu."
+  },
+  {
+    id: 20,
+    type: "single",
+    typeLabel: "Pilihan Ganda",
+    illus: "menolongUKS",
+    passage: `<p>Bel istirahat baru saja berbunyi nyaring. Bima bergegas keluar kelas sambil menggenggam uang sakunya erat-erat. Sejak pagi, perutnya sudah keroncongan dan ia membayangkan semangkuk bakso hangat di kantin sebelum antrean memanjang.</p>
+      <p>Namun, langkah Bima mendadak terhenti di dekat taman sekolah. Ia melihat Dodi, siswa kelas dua, terduduk di paving halaman sambil memegangi lututnya yang lecet. Buku-buku tulis Dodi berserakan di tanah. Beberapa siswa lain hanya melirik sekilas lalu berlalu menuju kantin.</p>
+      <p>Bima menoleh ke arah kantin yang mulai dipadati pembeli, lalu menatap Dodi yang matanya mulai berkaca-kaca menahan perih. Tanpa pikir panjang, Bima berlutut, merapikan buku-buku Dodi, lalu merangkul pundak adik kelasnya itu untuk dibantu berjalan menuju ruang UKS. Setelah memastikan lutut Dodi diobati oleh petugas UKS, Bima tersenyum lega. Meskipun saat ia tiba di kantin bakso kesukaannya sudah habis dan ia hanya kebagian roti tawar, Bima tetap melahapnya dengan riang.</p>`,
+    prompt: "Berdasarkan keseluruhan tindakan dan keputusan yang diambil Bima dalam cerita tersebut, simpulan yang paling tepat mengenai perasaan dan sifat Bima adalah ...",
+    options: [
+      "Bima merasa terpaksa menolong Dodi karena takut dimarahi guru, sehingga ia bersifat patuh pada aturan sekolah.",
+      "Bima merasa iba melihat kondisi Dodi dan rela mengorbankan keinginannya sendiri, sehingga ia memiliki sifat empati dan peduli.",
+      "Bima merasa kecewa karena tidak mendapatkan bakso kesukaannya, namun ia tetap bersifat sabar menghadapi keadaan.",
+      "Bima merasa bangga karena menjadi satu-satunya siswa yang berani menolong Dodi, sehingga ia bersifat percaya diri."
+    ],
+    answer: 1,
+    explanation: "Bima rela menunda membeli bakso demi menolong Dodi ke UKS dan tetap riang saat bakso habis, menunjukkan rasa empati dan kepedulian tinggi."
+  },
+  {
+    id: 21,
+    type: "mcma",
+    typeLabel: "Pilihan Ganda Kompleks (MCMA)",
+    illus: "sedekahLaut",
+    passage: `<p>Bima awalnya merengek minta dibelikan tablet sebelum Sedekah Laut. Ayah menjelaskan bahwa Ibu penjual ikan asin kecil dan Ayah nelayan perahu kecil, sehingga cukup berat membeli tablet. Bima sadar dan meminta maaf, lalu mengganti permintaannya dengan buku gambar dan pensil warna yang terjangkau. Pada hari Sedekah Laut, Bima diajak naik perahu hias, berdoa bersama bersyukur atas hasil laut, dan menerima buku gambar serta pensil warna yang dimintanya.</p>`,
+    prompt: "Setelah membaca cerita tersebut, apa yang sebaiknya kamu lakukan jika suatu hari kamu ingin punya barang baru? (Jawaban benar lebih dari satu)",
+    options: [
+      "Menanyakan kepada ayah dan ibu apakah ada uang untuk membeli barang itu.",
+      "Meminta ayah dan ibu segera membelikan barang itu tanpa memikirkan kondisi mereka.",
+      "Mempertimbangkan apakah barang itu benar-benar dibutuhkan saat ini.",
+      "Memilih barang pengganti yang harganya lebih terjangkau sesuai kemampuan orang tua."
+    ],
+    answer: [0, 2, 3],
+    explanation: "Anak yang bijak akan menanyakan kemampuan orang tua, menimbang kebutuhan barang, serta memilih alternatif yang harganya terjangkau."
+  },
+  {
+    id: 22,
+    type: "single",
+    typeLabel: "Pilihan Ganda",
+    illus: "celenganTono",
+    passage: `<p>Tono ingin membeli sepeda baru dengan menabung uang jajan di celengan, tetapi ia sering bosan menabung dan memilih bermain layangan. Seminggu kemudian Tono kaget karena uang di celengannya masih sedikit. Rina menjelaskan bahwa uang Tono sedikit karena ia menabung hanya kalau ingat. Rina berkata, <em>"Sedikit demi sedikit, lama-lama menjadi bukit."</em></p>`,
+    prompt: 'Dalam cerita tersebut, Rina mengatakan "sedikit demi sedikit, lama-lama menjadi bukit". Apa maksud Rina saat mengatakan itu?',
+    options: [
+      "Menginformasikan kepada Tono bahwa ia harus lebih hemat lagi dalam membelanjakan uang jajannya.",
+      "Menjelaskan bahwa Tono bisa membeli sepeda kalau menabung bersama teman.",
+      "Menasihati Tono bahwa ia bisa membeli sepeda yang bagus kalau dia tidak boros.",
+      "Memberitahukan kepada Tono bahwa ia harus mau menabung terus-menerus kalau ingin uangnya terkumpul banyak."
+    ],
+    answer: 3,
+    explanation: "Peribahasa tersebut menasihati agar tekun menabung secara terus-menerus (rutin) supaya tabungan terkumpul banyak."
+  },
+  {
+    id: 23,
+    type: "single",
+    typeLabel: "Pilihan Ganda",
+    illus: "bungaLayu",
+    passage: `<p>Kelas Dani punya satu pot bunga di depan pintu yang disiram bergiliran. Dani selalu menolak gilirannya karena malas dan memilih bermain bulu tangkis. Seminggu kemudian bunganya layu. Setelah dinasihati teman-temannya, Dani berkata, "Ya sudah. Aku mau menyiramnya sekarang. Tapi temani aku, ya." Bimo pun menemani Dani menyiram bunga bersama-sama.</p>`,
+    prompt: "Bagaimana perubahan sikap Dani setelah menyadari bunganya layu?",
+    options: [
+      "Dani menjadi lebih rajin merawat semua tanaman di sekolah.",
+      "Dani akhirnya mau menyiram bunga di depan kelas bersama teman-temannya.",
+      "Dani berjanji kepada wali kelas untuk merawat bunga setiap hari.",
+      "Dani merasa bunga akan cepat tumbuh jika dia menyiramnya setiap hari."
+    ],
+    answer: 1,
+    explanation: "Dani menyadari kelalaiannya dan akhirnya bersedia mengambil gembor untuk menyiram bunga di depan kelas bersama teman-temannya."
+  },
+  {
+    id: 24,
+    type: "category",
+    typeLabel: "Pilihan Ganda Kompleks (Kategori)",
+    illus: "papanLomba",
+    passage: `<p>Gita merasa suaranya sudah bagus sejak dulu sehingga menolak ajakan Maya, Rudi, dan Santi berlatih menyanyi. Saat pengumuman Hasil Lomba Menyanyi, Gita mendapat nilai terendah (55), jauh di bawah Santi (90), Rudi (85), dan Maya (80). Gita pun sadar, meminta maaf atas kesombongannya, dan ikut berlatih bersama teman-temannya.</p>`,
+    prompt: "Nadia memiliki kesamaan dengan Gita yang nilai lombanya menurun. Apa yang bisa dilakukan Nadia agar nilai lombanya bagus lagi? Pilih Benar atau Salah!",
+    cols: ["Benar", "Salah"],
+    rows: [
+      { text: "Berlatih rutin bersama teman-teman agar bisa saling memberi masukan.", answer: 0 },
+      { text: "Meyakini kemampuan dirinya sudah bagus dan merasa tidak perlu berlatih lagi.", answer: 1 },
+      { text: "Tetap berlatih setiap hari walaupun sudah merasa pandai.", answer: 0 },
+      { text: "Menghabiskan waktu dengan bermain saat teman-teman mengajak berlatih bersama.", answer: 1 }
+    ],
+    explanation: "Bakat tetap perlu dilatih setiap hari dan dilakukan bersama teman-teman agar saling memberi masukan, bukan merasa sudah pandai lalu malas berlatih."
+  },
+  {
+    id: 25,
+    type: "mcma",
+    typeLabel: "Pilihan Ganda Kompleks (MCMA)",
+    illus: "sawahPakHarjo",
+    passage: `<p>Sudah bertahun-tahun Pak Harjo bekerja sebagai petani. Setiap hari ia mencangkul sawah dan menanam padi. Asal tidak hujan lebat, Pak Harjo pasti pergi ke sawah. Hal ini berbeda dengan Dodi yang sering bermalas-malasan, beralasan memperbaiki pagar atau mengurus adik, dan meminta beras ke rumah Pak Harjo.</p>`,
+    prompt: "Apa frasa yang menunjukkan bahwa Pak Harjo adalah seorang petani? (Jawaban benar lebih dari satu)",
+    options: [
+      "Mencangkul sawah.",
+      "Menanam padi.",
+      "Meminta beras.",
+      "Memperbaiki pagar."
+    ],
+    answer: [0, 1],
+    explanation: "Kalimat 'Setiap hari ia mencangkul sawah dan menanam padi' secara langsung menggambarkan pekerjaan Pak Harjo sebagai petani."
+  },
+  {
+    id: 26,
+    type: "single",
+    typeLabel: "Pilihan Ganda",
+    illus: "kiosBuahSalim",
+    passage: `<p>Pak Salim berjualan buah di pasar setiap hari, sedangkan Beni sering bermalas-malasan dan meminta jeruk kepada Pak Salim dengan berbagai alasan. Pak Salim menegur Beni dan mengajaknya ikut berjualan setiap hari. Dengan berat, Beni melawan rasa malasnya, ikut berjualan setiap hari bersama Pak Salim, hingga kini sudah berjualan di lapaknya sendiri.</p>`,
+    prompt: "Bagaimana sikap Beni setelah ia mendapat teguran dan diajak berjualan oleh Pak Salim?",
+    options: [
+      "Bersemangat berjualan bersama para pedagang.",
+      "Tergerak untuk serius memperbaiki gerobak.",
+      "Tersadar untuk rajin berjualan setiap hari.",
+      "Berusaha keras membuktikan kepada warga."
+    ],
+    answer: 2,
+    explanation: "Teguran dan ajakan Pak Salim menyadarkan Beni untuk melawan rasa malas dan rajin berjualan setiap hari."
+  },
+  {
+    id: 27,
+    type: "category",
+    typeLabel: "Pilihan Ganda Kompleks (Kategori)",
+    illus: "pantaiGitaAldi",
+    passage: `<p>Setiap Minggu pagi, Gita memungut sampah di pantai. Aldi membuang bungkus keripik ke pasir, lalu Gita memungutnya dengan sabar sambil menjelaskan bahwa plastik bisa termakan penyu. Pipi Aldi memerah malu. Minggu berikutnya, Gita mengajak Aldi dengan sabar hingga Aldi rutin memungut sampah setiap Minggu dan mengingatkan teman-temannya.</p>
+      <p><strong>Fajar:</strong> "Aku kagum dengan sikap Gita yang tetap sabar mengajak Aldi."<br>
+      <strong>Dewi:</strong> "Iya, dan Aldi pasti bangga karena sejak awal dipuji teman-temannya."<br>
+      <strong>Lina:</strong> "Aku yakin Aldi menyesal setelah melihat Gita memungut bungkus yang ia buang."</p>`,
+    prompt: "Pendapat siapa yang paling sesuai dengan bagian akhir cerita tersebut? Pilih Sesuai atau Tidak Sesuai!",
+    cols: ["Sesuai", "Tidak Sesuai"],
+    rows: [
+      { text: "Dewi karena Aldi merasa bangga setelah sejak awal dipuji oleh teman-temannya.", answer: 1 },
+      { text: "Fajar karena Gita mengajak Aldi dengan sabar, bukan memarahinya.", answer: 0 },
+      { text: "Lina karena Aldi merasa malu dan menyesal setelah bungkus buangannya dipungut Gita.", answer: 0 },
+      { text: "Aldi karena sejak awal ia sudah memiliki kebiasaan memungut sampah di pantai setiap Minggu bersama Gita.", answer: 1 }
+    ],
+    explanation: "Fajar benar karena Gita mengajak Aldi dengan sabar. Lina benar karena pipi Aldi memerah tanda malu dan menyesal. Dewi dan pernyataan keempat tidak sesuai isi cerita."
+  },
+  {
+    id: 28,
+    type: "single",
+    typeLabel: "Pilihan Ganda",
+    illus: "bakatTari",
+    passage: `<p>Tari suka menulis cerita, tetapi Bunda sempat membandingkannya dengan Rafi yang pintar catur, Dinda yang pandai voli, dan Putri yang mahir bermain piano. Tari mencoba ketiganya tetapi tidak berhasil. Tari pun kembali menekuni menulis cerita dengan membaca buku di perpustakaan, mencatat kejadian sehari-hari, dan bertukar cerita dengan teman hingga memenangkan lomba menulis cerita.</p>`,
+    prompt: "Apa yang dilakukan Tari untuk melatih kemampuan menulisnya?",
+    options: [
+      "Berlatih catur bersama kakaknya.",
+      "Bermain voli bersama Dinda.",
+      "Belajar piano di rumah Putri.",
+      "Membaca buku dan mencatat kejadian sehari-hari."
+    ],
+    answer: 3,
+    explanation: "Untuk melatih kemampuan menulisnya, Tari membaca buku di perpustakaan, mencatat kejadian sehari-hari, dan bertukar cerita dengan teman."
+  },
+  {
+    id: 29,
+    type: "single",
+    typeLabel: "Pilihan Ganda",
+    illus: "menolongNenek",
+    passage: `<p>Hujan baru saja reda dan jalanan pasar becek serta licin. Rani dan Dika melihat Nenek Surti membawa dua kantong belanjaan besar dan tongkatnya hampir terpeleset. Dika memilih langsung pulang karena ingin menonton kartun. Meskipun perutnya lapar dan ingin segera pulang, Rani tidak tega lalu membantu membawakan belanjaan dan memegangi tangan Nenek sampai rumah.</p>`,
+    prompt: "Bagaimana sifat yang ditunjukkan Rani pada cerita tersebut?",
+    options: [
+      "Peduli, dibuktikan dengan ia yang menolong Nenek Surti meskipun lapar dan ingin pulang.",
+      "Egois, dibuktikan dengan ia yang ingin segera pulang karena perutnya lapar.",
+      "Pemalu, dibuktikan dengan ia yang berbisik kepada Dika di pinggir jalan.",
+      "Penakut, dibuktikan dengan ia yang memegangi tangan Nenek di jalan licin."
+    ],
+    answer: 0,
+    explanation: "Rani mengesampingkan rasa lapar dan keinginannya pulang demi membantu Nenek Surti, membuktikan sifat peduli."
+  },
+  {
+    id: 30,
+    type: "category",
+    typeLabel: "Pilihan Ganda Kompleks (Kategori)",
+    illus: "panggungDrama",
+    passage: `<p>Sudah dua minggu Salsa berlatih menghafal dialog dan berjalan seperti putri untuk drama "Putri dan Istana Pasir". Saat pembagian peran, Bu Guru memilih Lestari sebagai Putri, sedangkan Salsa menjadi penata panggung. Salsa meneteskan air mata, lalu setelah dinasihati Bu Guru ia menghapus air matanya dan mulai melukis istana. Gilang yang membaca cerita ini pernah gagal terpilih dalam lomba setelah berlatih keras.</p>`,
+    prompt: "Apa kemungkinan yang dirasakan Gilang ketika Salsa tidak terpilih sebagai pemeran Putri padahal sudah berlatih keras? Pilih Setuju atau Tidak Setuju!",
+    cols: ["Setuju", "Tidak Setuju"],
+    rows: [
+      { text: "Gembira, karena Salsa mendapat tugas lain yang tidak melelahkan.", answer: 1 },
+      { text: "Prihatin, karena Salsa menangis di depan teman-temannya setelah usahanya tidak terpilih.", answer: 0 },
+      { text: "Kecewa, karena latihan yang Salsa lakukan setiap malam tidak membuahkan peran yang diharapkan.", answer: 0 },
+      { text: "Simpati, karena Gilang memahami betapa beratnya menerima kenyataan ketika usaha keras tidak sesuai harapan.", answer: 0 }
+    ],
+    explanation: "Karena pernah mengalami kegagalan serupa setelah berlatih keras, Gilang ikut merasa prihatin, kecewa, dan simpati terhadap Salsa."
+  }
+];
+
+let currentIdx = 0;
+let userAnswers = new Array(QUESTIONS.length).fill(null);
+let showFeedback = new Array(QUESTIONS.length).fill(false);
+
+function isQuestionAnswered(idx) {
+  const q = QUESTIONS[idx];
+  const ans = userAnswers[idx];
+  if (q.type === "single") return ans !== null;
+  if (q.type === "mcma") return Array.isArray(ans) && ans.length > 0;
+  if (q.type === "category") return Array.isArray(ans) && ans.length === q.rows.length && ans.every(v => v !== null && v !== undefined);
+  return false;
+}
+
+function isQuestionCorrect(idx) {
+  const q = QUESTIONS[idx];
+  const ans = userAnswers[idx];
+  if (!isQuestionAnswered(idx)) return false;
+  if (q.type === "single") return ans === q.answer;
+  if (q.type === "mcma") {
+    if (ans.length !== q.answer.length) return false;
+    const sortedA = [...ans].sort();
+    const sortedB = [...q.answer].sort();
+    return sortedA.every((val, i) => val === sortedB[i]);
+  }
+  if (q.type === "category") {
+    return q.rows.every((row, rIdx) => ans[rIdx] === row.answer);
+  }
+  return false;
+}
+
+function renderNavGrids() {
+  const grids = [document.getElementById("desktop-nav-grid"), document.getElementById("mobile-nav-grid")];
+  let answeredCount = 0;
+  QUESTIONS.forEach((_, i) => { if (isQuestionAnswered(i)) answeredCount++; });
+  document.getElementById("progress-badge").textContent = `Terjawab: ${answeredCount} / 30`;
+
+  grids.forEach(grid => {
+    if (!grid) return;
+    grid.innerHTML = "";
+    QUESTIONS.forEach((q, i) => {
+      const btn = document.createElement("button");
+      btn.textContent = q.id;
+      let cls = "h-9 rounded-lg font-bold text-xs border transition ";
+      if (i === currentIdx) {
+        cls += "bg-teal-700 text-white border-teal-800 shadow-sm";
+      } else if (isQuestionAnswered(i)) {
+        cls += "bg-emerald-50 text-emerald-800 border-emerald-400 hover:bg-emerald-100";
+      } else {
+        cls += "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100";
+      }
+      btn.className = cls;
+      btn.onclick = () => {
+        currentIdx = i;
+        renderQuestion();
+        closeNavModal();
+      };
+      grid.appendChild(btn);
+    });
+  });
+}
+
+function renderQuestion() {
+  const q = QUESTIONS[currentIdx];
+  document.getElementById("q-number").textContent = `Nomor ${q.id}`;
+  document.getElementById("q-type").textContent = q.typeLabel;
+  document.getElementById("q-step-text").textContent = `${q.id} dari ${QUESTIONS.length}`;
+  document.getElementById("btn-prev").disabled = currentIdx === 0;
+  document.getElementById("btn-next").disabled = currentIdx === QUESTIONS.length - 1;
+
+  // Render Illustration
+  document.getElementById("q-illustration").innerHTML = ILLUSTRATIONS[q.illus] || "";
+
+  // Render Passage & Prompt
+  document.getElementById("q-passage").innerHTML = q.passage;
+  document.getElementById("q-prompt").textContent = q.prompt;
+
+  // Render Options
+  const optContainer = document.getElementById("q-options");
+  optContainer.innerHTML = "";
+
+  if (q.type === "single") {
+    q.options.forEach((optText, idx) => {
+      const selected = userAnswers[currentIdx] === idx;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `w-full text-left p-3.5 sm:p-4 rounded-xl border-2 transition flex items-start gap-3 ${
+        selected
+          ? "border-teal-600 bg-teal-50/80 text-teal-950 font-semibold"
+          : "border-slate-200 hover:border-teal-300 bg-white text-slate-800"
+      }`;
+      btn.innerHTML = `
+        <span class="w-5 h-5 mt-0.5 rounded-full border-2 flex-shrink-0 flex items-center justify-center ${
+          selected ? "border-teal-600 bg-teal-600" : "border-slate-400"
+        }">
+          ${selected ? '<span class="w-2 h-2 rounded-full bg-white"></span>' : ""}
+        </span>
+        <span class="text-sm sm:text-base leading-snug">${optText}</span>
+      `;
+      btn.onclick = () => {
+        userAnswers[currentIdx] = idx;
+        renderQuestion();
+      };
+      optContainer.appendChild(btn);
+    });
+  } else if (q.type === "mcma") {
+    if (!Array.isArray(userAnswers[currentIdx])) userAnswers[currentIdx] = [];
+    q.options.forEach((optText, idx) => {
+      const checked = userAnswers[currentIdx].includes(idx);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `w-full text-left p-3.5 sm:p-4 rounded-xl border-2 transition flex items-start gap-3 ${
+        checked
+          ? "border-teal-600 bg-teal-50/80 text-teal-950 font-semibold"
+          : "border-slate-200 hover:border-teal-300 bg-white text-slate-800"
+      }`;
+      btn.innerHTML = `
+        <span class="w-5 h-5 mt-0.5 rounded-md border-2 flex-shrink-0 flex items-center justify-center text-xs font-bold ${
+          checked ? "border-teal-600 bg-teal-600 text-white" : "border-slate-400 bg-white"
+        }">
+          ${checked ? "✓" : ""}
+        </span>
+        <span class="text-sm sm:text-base leading-snug">${optText}</span>
+      `;
+      btn.onclick = () => {
+        const arr = userAnswers[currentIdx];
+        const pos = arr.indexOf(idx);
+        if (pos === -1) arr.push(idx);
+        else arr.splice(pos, 1);
+        renderQuestion();
+      };
+      optContainer.appendChild(btn);
+    });
+  } else if (q.type === "category") {
+    if (!Array.isArray(userAnswers[currentIdx])) {
+      userAnswers[currentIdx] = new Array(q.rows.length).fill(null);
+    }
+    const tableWrap = document.createElement("div");
+    tableWrap.className = "overflow-x-auto border border-slate-200 rounded-xl";
+    let rowsHtml = "";
+    q.rows.forEach((row, rIdx) => {
+      const val = userAnswers[currentIdx][rIdx];
+      rowsHtml += `
+        <tr class="border-t border-slate-200 hover:bg-slate-50/70">
+          <td class="p-3.5 text-sm sm:text-base text-slate-800 leading-snug">${row.text}</td>
+          <td class="p-3 text-center">
+            <button type="button" onclick="selectCategory(${rIdx}, 0)" class="w-7 h-7 rounded-full border-2 inline-flex items-center justify-center transition ${
+              val === 0 ? "border-teal-600 bg-teal-600 text-white font-bold" : "border-slate-300 bg-white hover:border-teal-400"
+            }">${val === 0 ? "✓" : ""}</button>
+          </td>
+          <td class="p-3 text-center">
+            <button type="button" onclick="selectCategory(${rIdx}, 1)" class="w-7 h-7 rounded-full border-2 inline-flex items-center justify-center transition ${
+              val === 1 ? "border-teal-600 bg-teal-600 text-white font-bold" : "border-slate-300 bg-white hover:border-teal-400"
+            }">${val === 1 ? "✓" : ""}</button>
+          </td>
+        </tr>
+      `;
+    });
+    tableWrap.innerHTML = `
+      <table class="w-full border-collapse text-left">
+        <thead>
+          <tr class="bg-slate-100 text-slate-800 text-xs sm:text-sm font-bold">
+            <th class="p-3.5">Pernyataan</th>
+            <th class="p-3 text-center w-28">${q.cols[0]}</th>
+            <th class="p-3 text-center w-28">${q.cols[1]}</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+    `;
+    optContainer.appendChild(tableWrap);
+  }
+
+  // Render Feedback if enabled
+  const fbBox = document.getElementById("q-feedback");
+  if (showFeedback[currentIdx]) {
+    const correct = isQuestionCorrect(currentIdx);
+    let keySummary = "";
+    if (q.type === "single") {
+      keySummary = q.options[q.answer];
+    } else if (q.type === "mcma") {
+      keySummary = q.answer.map(i => `• ${q.options[i]}`).join("<br>");
+    } else if (q.type === "category") {
+      keySummary = q.rows.map(r => `• ${r.text} → <strong>${q.cols[r.answer]}</strong>`).join("<br>");
+    }
+    fbBox.className = `mt-6 rounded-xl p-4 border text-sm leading-relaxed ${
+      correct ? "bg-emerald-50 border-emerald-300 text-emerald-950" : "bg-amber-50 border-amber-300 text-amber-950"
+    }`;
+    fbBox.innerHTML = `
+      <div class="font-extrabold mb-1.5 ${correct ? "text-emerald-800" : "text-amber-800"}">
+        ${correct ? "✅ Jawaban Kamu Tepat!" : "💡 Kunci Jawaban & Pembahasan:"}
+      </div>
+      <div class="mb-2"><strong>Kunci Jawaban:</strong><br>${keySummary}</div>
+      <div><strong>Pembahasan:</strong> ${q.explanation}</div>
+    `;
+  } else {
+    fbBox.className = "hidden";
+  }
+
+  renderNavGrids();
+}
+
+function selectCategory(rIdx, cIdx) {
+  userAnswers[currentIdx][rIdx] = cIdx;
+  renderQuestion();
+}
+
+function toggleSingleFeedback() {
+  showFeedback[currentIdx] = !showFeedback[currentIdx];
+  renderQuestion();
+}
+
+function prevQuestion() {
+  if (currentIdx > 0) {
+    currentIdx--;
+    renderQuestion();
+  }
+}
+
+function nextQuestion() {
+  if (currentIdx < QUESTIONS.length - 1) {
+    currentIdx++;
+    renderQuestion();
+  }
+}
+
+function openNavModal() {
+  document.getElementById("nav-modal").classList.remove("hidden");
+  document.getElementById("nav-modal").classList.add("flex");
+}
+
+function closeNavModal() {
+  document.getElementById("nav-modal").classList.add("hidden");
+  document.getElementById("nav-modal").classList.remove("flex");
+}
+
+function finishQuiz() {
+  let correctCount = 0;
+  let reviewHtml = "";
+
+  QUESTIONS.forEach((q, i) => {
+    showFeedback[i] = true;
+    const ok = isQuestionCorrect(i);
+    if (ok) correctCount++;
+
+    let keyText = "";
+    if (q.type === "single") keyText = q.options[q.answer];
+    else if (q.type === "mcma") keyText = q.answer.map(idx => q.options[idx]).join("; ");
+    else if (q.type === "category") keyText = q.rows.map(r => `${r.text} (${q.cols[r.answer]})`).join(" | ");
+
+    reviewHtml += `
+      <div class="p-3.5 rounded-xl border ${ok ? "bg-emerald-50/70 border-emerald-200" : "bg-rose-50/70 border-rose-200"}">
+        <div class="flex items-center justify-between mb-1">
+          <span class="font-bold text-xs text-slate-800">Nomor ${q.id} (${q.typeLabel})</span>
+          <span class="text-xs font-extrabold ${ok ? "text-emerald-700" : "text-rose-700"}">${ok ? "BENAR" : "BELUM TEPAT"}</span>
+        </div>
+        <p class="text-xs text-slate-700 mb-1"><strong>Kunci:</strong> ${keyText}</p>
+        <p class="text-xs text-slate-600"><strong>Pembahasan:</strong> ${q.explanation}</p>
+      </div>
+    `;
+  });
+
+  const score = Math.round((correctCount / QUESTIONS.length) * 100);
+  document.getElementById("res-score").textContent = score;
+  document.getElementById("res-correct").textContent = `${correctCount}/${QUESTIONS.length}`;
+  document.getElementById("res-status").textContent = score >= 80 ? "Sangat Baik 🌟" : score >= 60 ? "Baik 👍" : "Perlu Latihan 📖";
+  document.getElementById("res-review-list").innerHTML = reviewHtml;
+
+  renderQuestion();
+  document.getElementById("result-modal").classList.remove("hidden");
+  document.getElementById("result-modal").classList.add("flex");
+}
+
+function closeResultModal() {
+  document.getElementById("result-modal").classList.add("hidden");
+  document.getElementById("result-modal").classList.remove("flex");
+}
+
+function resetAll() {
+  userAnswers = new Array(QUESTIONS.length).fill(null);
+  showFeedback = new Array(QUESTIONS.length).fill(false);
+  currentIdx = 0;
+  renderQuestion();
+}
+
+// Initial Render
+renderQuestion();
+</script>
+</body>
+</html>
